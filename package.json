@@ -1,0 +1,41 @@
+{
+  "name": "trae-code-theme",
+  "displayName": "TraeCodeTheme",
+  "description": "Open-source JetBrains IDEA style syntax highlighting for Trae / VS Code. Token colors only, editor UI untouched.",
+  "version": "0.1.0",
+  "publisher": "wangbz73",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "theme",
+    "trae",
+    "idea",
+    "intellij",
+    "darcula",
+    "syntax",
+    "color-theme"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wangbz73/TraeCodeTheme.git"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "label": "TraeCodeTheme IDEA Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/idea-dark-color-theme.json"
+      },
+      {
+        "label": "TraeCodeTheme IDEA Light",
+        "uiTheme": "vs",
+        "path": "./themes/idea-light-color-theme.json"
+      }
+    ]
+  }
+}

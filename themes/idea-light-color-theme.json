@@ -1,0 +1,294 @@
+{
+  "name": "TraeCodeTheme IDEA Light",
+  "type": "light",
+  "semanticHighlighting": true,
+  "colors": {},
+  "tokenColors": [
+    {
+      "name": "Default text",
+      "scope": ["source", "text", "punctuation", "meta.brace"],
+      "settings": {
+        "foreground": "#000000"
+      }
+    },
+    {
+      "name": "Comment",
+      "scope": ["comment", "punctuation.definition.comment"],
+      "settings": {
+        "foreground": "#8C8C8C"
+      }
+    },
+    {
+      "name": "Doc comment content",
+      "scope": [
+        "comment.block.documentation",
+        "comment.block.documentation entity.name.type",
+        "comment.block.documentation variable.other"
+      ],
+      "settings": {
+        "foreground": "#8C8C8C"
+      }
+    },
+    {
+      "name": "Doc comment tags",
+      "scope": [
+        "comment.block.documentation storage.type",
+        "comment.block.documentation keyword.other",
+        "punctuation.definition.block.tag",
+        "storage.type.class.jsdoc"
+      ],
+      "settings": {
+        "foreground": "#9E880D"
+      }
+    },
+    {
+      "name": "Keyword and storage",
+      "scope": [
+        "keyword",
+        "keyword.control",
+        "keyword.other",
+        "keyword.operator.new",
+        "keyword.operator.expression",
+        "storage",
+        "storage.type",
+        "storage.modifier"
+      ],
+      "settings": {
+        "foreground": "#0033B3"
+      }
+    },
+    {
+      "name": "Operators",
+      "scope": [
+        "keyword.operator",
+        "keyword.operator.arithmetic",
+        "keyword.operator.assignment",
+        "keyword.operator.comparison",
+        "keyword.operator.logical",
+        "keyword.operator.ternary"
+      ],
+      "settings": {
+        "foreground": "#000000"
+      }
+    },
+    {
+      "name": "Language constants",
+      "scope": [
+        "constant.language",
+        "constant.language.boolean",
+        "constant.language.null",
+        "constant.language.undefined",
+        "support.constant",
+        "variable.language.wildcard"
+      ],
+      "settings": {
+        "foreground": "#0033B3"
+      }
+    },
+    {
+      "name": "this / super / self",
+      "scope": [
+        "variable.language.this",
+        "variable.language.super",
+        "variable.language.self"
+      ],
+      "settings": {
+        "foreground": "#0033B3"
+      }
+    },
+    {
+      "name": "String",
+      "scope": [
+        "string",
+        "string.quoted",
+        "string.template",
+        "punctuation.definition.string"
+      ],
+      "settings": {
+        "foreground": "#067D17"
+      }
+    },
+    {
+      "name": "String escape and interpolation",
+      "scope": [
+        "constant.character.escape",
+        "string constant.character.escape",
+        "punctuation.definition.template-expression",
+        "meta.template.expression"
+      ],
+      "settings": {
+        "foreground": "#0033B3"
+      }
+    },
+    {
+      "name": "Regular expression",
+      "scope": ["string.regexp", "string.regexp.js", "string.regexp.ts"],
+      "settings": {
+        "foreground": "#067D17"
+      }
+    },
+    {
+      "name": "Number",
+      "scope": [
+        "constant.numeric",
+        "constant.numeric.integer",
+        "constant.numeric.float",
+        "constant.numeric.hex",
+        "constant.numeric.octal",
+        "constant.numeric.binary"
+      ],
+      "settings": {
+        "foreground": "#1750EB"
+      }
+    },
+    {
+      "name": "Function and method declaration",
+      "scope": [
+        "entity.name.function",
+        "entity.name.function.definition",
+        "support.function",
+        "meta.function-call entity.name.function",
+        "meta.function.method entity.name.function"
+      ],
+      "settings": {
+        "foreground": "#00627A"
+      }
+    },
+    {
+      "name": "Field / property",
+      "scope": [
+        "variable.other.member",
+        "variable.other.property",
+        "variable.other.object.property",
+        "meta.object-literal.key",
+        "support.type.property-name",
+        "entity.other.attribute-name"
+      ],
+      "settings": {
+        "foreground": "#871094"
+      }
+    },
+    {
+      "name": "Constant",
+      "scope": [
+        "variable.other.constant",
+        "variable.other.enummember",
+        "entity.name.constant",
+        "constant.other.caps"
+      ],
+      "settings": {
+        "foreground": "#871094",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "Type, class, interface",
+      "scope": [
+        "entity.name.type",
+        "entity.name.class",
+        "entity.name.namespace",
+        "support.class",
+        "support.type",
+        "meta.type.annotation"
+      ],
+      "settings": {
+        "foreground": "#000000"
+      }
+    },
+    {
+      "name": "Annotation / decorator",
+      "scope": [
+        "entity.name.function.decorator",
+        "meta.decorator entity.name.function",
+        "storage.type.annotation",
+        "punctuation.definition.annotation",
+        "meta.annotation"
+      ],
+      "settings": {
+        "foreground": "#9E880D"
+      }
+    },
+    {
+      "name": "HTML / XML tag",
+      "scope": [
+        "entity.name.tag",
+        "punctuation.definition.tag",
+        "meta.tag.sgml"
+      ],
+      "settings": {
+        "foreground": "#0033B3"
+      }
+    },
+    {
+      "name": "HTML / XML attribute name",
+      "scope": ["entity.other.attribute-name.html", "entity.other.attribute-name.xml"],
+      "settings": {
+        "foreground": "#174AD4"
+      }
+    },
+    {
+      "name": "CSS property and selector",
+      "scope": [
+        "support.type.property-name.css",
+        "support.type.vendored.property-name",
+        "entity.other.attribute-name.class.css",
+        "entity.other.attribute-name.id.css"
+      ],
+      "settings": {
+        "foreground": "#871094"
+      }
+    },
+    {
+      "name": "JSON key",
+      "scope": ["support.type.property-name.json", "source.json meta.structure.dictionary.json string.quoted.double"],
+      "settings": {
+        "foreground": "#871094"
+      }
+    },
+    {
+      "name": "Markdown heading",
+      "scope": ["markup.heading", "markup.heading entity.name"],
+      "settings": {
+        "foreground": "#00627A",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "Markdown emphasis and link",
+      "scope": ["markup.italic", "markup.bold", "markup.underline.link", "string.other.link"],
+      "settings": {
+        "foreground": "#2470B3"
+      }
+    },
+    {
+      "name": "Markdown inline code and quote",
+      "scope": ["markup.inline.raw", "markup.fenced_code.block", "markup.quote"],
+      "settings": {
+        "foreground": "#067D17"
+      }
+    },
+    {
+      "name": "Invalid",
+      "scope": ["invalid", "invalid.illegal"],
+      "settings": {
+        "foreground": "#C7221F"
+      }
+    },
+    {
+      "name": "Diff inserted",
+      "scope": ["markup.inserted", "meta.diff.header.to-file"],
+      "settings": {
+        "foreground": "#000000",
+        "background": "#D5F0D5"
+      }
+    },
+    {
+      "name": "Diff deleted",
+      "scope": ["markup.deleted", "meta.diff.header.from-file"],
+      "settings": {
+        "foreground": "#000000",
+        "background": "#F5D5D5"
+      }
+    }
+  ]
+}
