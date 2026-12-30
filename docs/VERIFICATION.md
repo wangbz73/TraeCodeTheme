@@ -115,6 +115,7 @@
 
 - 登记仓库：`l0ng-ai/openidea-plugins`（fork：`wangbz73/openidea-plugins`，分支 `add-wangbz73-trae-code-theme`）。
 - PR：https://github.com/l0ng-ai/openidea-plugins/pull/1272 （作者 `wangbz73`；仅新增 `publishers/wangbz73.toml`、`plugins/wangbz73.trae-code-theme.toml`）。
+- 维护者 `l0ng-ai` 已于 2026-12-30 12:56Z 审核并 **APPROVED**：确认包内 10 个 payload 文件与 tag 源码逐字节一致、无 capabilities、无可执行代码、SHA-256 正确；同时说明“Merge still requires a passing registry check”。由于 Actions runner 排队，`registry` check 自 12:43Z 起一直为 queued；已在 PR 评论询问是否需要人工触发首次贡献者工作流，未获回复前不能合并、也不会出现在市场搜索结果中。
 - `publishers/wangbz73.toml`：`owners = ["wangbz73"]`，`keys = ["ibyNIEXo…iF94="]`；`plugins/wangbz73.trae-code-theme.toml`：`repository`、`version 1.0.0`、Release 包 URL、上述 `sha256`。
 - 本地 registry `validate --base origin/main --author wangbz73` 通过，`unittest` 18 项通过。CI（`.github/workflows/registry.yml`）会下载包、校验 SHA-256、运行最新 v0.1.64 官方 `openidea-plugin check`、生成索引并验证发布者签名。
 - **按 CI 顺序的本地端到端模拟（隔离 `openidea-registry-mini`，官方 CLI 0.1.63 / API 1.26）**：
@@ -125,4 +126,4 @@
   - 最终索引条目：`id=wangbz73.trae-code-theme`、`name=TraeCodeTheme`、`version=1.0.0`、`publisher=wangbz73`、`engine=^1.26`、`categories=[themes]`、`homepage=https://github.com/wangbz73/TraeCodeTheme`、`digest=e0b30e…379c`、`capabilities=[]`、`icon=True`、`screenshots=2`。
   - 说明：该模拟用 0.1.63 CLI；CI 会用最新的 v0.1.64 CLI 再跑，`catalog` 步骤未在 Windows 上模拟（与插件内容无关）。
 - **上架条件**：新 publisher 与新 plugin 由维护者人工审核；合并后索引约 1 小时进入 OpenIDEA Release（`plugins-index.json`），IDE 每日同步，设置 › 插件 › 齿轮 › 重新扫描插件可立即拉取。未合并前 OpenIDEA 搜索不到；此时可从 Release 安装签名包。
-- 截至本记录写入时：PR 已创建，CI 仍在排队/审核状态（以 PR 页面为准）；**尚未合并，尚未在市场搜到**。桌面窗口侧的安装仍受 §2 所述 CUA 限制，未被本次发布改动。
+- 截至本记录写入时：PR 已获维护者批准，CI 仍在排队（以 PR 页面为准）；**尚未合并，尚未在市场搜到**。桌面窗口侧的安装仍受 §2 所述 CUA 限制，未被本次发布改动。
