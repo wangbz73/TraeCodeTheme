@@ -126,5 +126,6 @@
   - `python scripts/registry.py annotate out/index.json --assets assets.json` → exit 0。
   - 最终索引条目：`id=wangbz73.trae-code-theme`、`name=TraeCodeTheme`、`version=1.0.1`、`publisher=wangbz73`、`engine=^1.26`、`categories=[themes]`、`homepage=https://github.com/wangbz73/TraeCodeTheme`、`digest=a3e083a5…6c62`、`capabilities=[]`、`icon=True`、`screenshots=2`。
   - 说明：该模拟用 0.1.63 CLI；CI 会用最新的 v0.1.64 CLI 再跑，`catalog` 步骤未在 Windows 上模拟（与插件内容无关）。
-- **上架条件**：新 publisher 与新 plugin 由维护者人工审核；合并后索引约 1 小时进入 OpenIDEA Release（`plugins-index.json`），IDE 每日同步，设置 › 插件 › 齿轮 › 重新扫描插件可立即拉取。未合并前 OpenIDEA 搜索不到；此时可从 Release 安装签名包。
-- 截至本记录写入时：PR 1.0.1 修订已获维护者再次批准，CI 仍在排队（以 PR 页面为准）；**尚未合并，尚未在市场搜到**。桌面窗口侧的安装仍受 §2 所述 CUA 限制，未被本次发布改动。
+- **上架条件**：新 publisher 与新 plugin 由维护者人工审核；合并后索引约 1 小时进入 OpenIDEA Release（`plugins-index.json`），IDE 每日同步，设置 › 插件 › 齿轮 › 重新扫描插件可立即拉取。未合并前 OpenIDEA 搜索不到。
+- **本地安装签名包被拒（2026-12-30 22:18 实测）**：OpenIDEA 0.1.64 从磁盘安装 `wangbz73.trae-code-theme-1.0.1.oiplugin` 报 `refusing wangbz73.trae-code-theme: unknown publisher "wangbz73"`。源码 `crates/ide-host/src/plugins/market.rs` 的 `signature_problem()` / `verified_publisher()` 会用本地 `market-index.json` 的信任根校验发布者；当时该文件含 289 个发布者、不含 `wangbz73`。即签名有效但发布者未登记；等 PR 合并并刷新索引后即可安装。源码显示未签名的本地包（无 `SIGNATURE.json`，如 `npm run pack` 产物或仓库根目录）允许用户确认后安装；开发链接（`links.json`）也绕过该发布者校验。此前“未合并前可从 Release 安装签名包”的说法已更正。
+- 截至本记录写入时：PR 1.0.1 修订已获维护者再次批准，CI 仍在排队（以 PR 页面为准）；**尚未合并，尚未在市场搜到**。桌面窗口侧的 CUA 限制未变，本次仅记录了上述真实安装尝试的结果。
