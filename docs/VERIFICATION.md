@@ -10,7 +10,7 @@
 - 校验范围：manifest 必填字段、`id`、semver、`engines.openidea`、`[[contributes.themes]]` 路径必须在包内、主题/方案 JSON、每个 token 名称与值安全规则、合并后 ≤512 token、必需 token 覆盖、UI chrome 未被覆盖、主题包为数据插件（无 wasm / 无 capabilities）。
 - 结果：**0 error / 0 warning**。两主题各 `4 theme tokens + 94 scheme tokens = 98 merged`。把 `dist/*.zip` 解压后再校验也通过，zip 内 7 个条目、`testzip` 无损坏。
 - 本仓库的 `scripts/check-theme.mjs` 与独立的 `research/openidea-notes/validate_openidea_theme.py` 两套实现结论一致。
-- 本机曾尝试用 Rust 1.97 从 v0.1.63 tag 构建官方 `openidea-plugin` 做 `check`；依赖编译耗时超时未完成，因此本记录中的“规则校验”来自**独立的离线镜像**，不是官方二进制本身。不要把两者混为一谈。
+- 最初用 Rust 1.97 从 v0.1.63 tag 构建官方 `openidea-plugin` 时依赖编译超时；随后构建完成并实际运行了官方二进制 **`openidea-plugin 0.1.63`（plugin API 1.26.0）**：对签名 `.oiplugin` 与源码目录执行 `openidea-plugin check` 均输出 `ok`、退出码 0；并用官方 `openidea-plugin index` 在隔离目录生成索引条目，验证了发布者签名、icon 净化（sanitized SVG）与截图 bundle。CI 会用最新 v0.1.64（API 1.27）再跑一遍。
 
 ### 1.2 真实 OpenIDEA 0.1.63 前端渲染
 
@@ -88,3 +88,34 @@
 - 重新生成设计预览：`node scripts/build-preview.mjs`
 - 重新打包：`node scripts/pack.mjs`
 - 真实前端渲染的临时 e2e spec / worktree 已在验证后清理；长期保留的证据是带上述说明的截图、`docs/evidence/kotlin-variable-probe.log` 与本记录。
+
+## 6. 发布与插件市场登记（2026-12-30）
+
+### 6.1 市场上架元数据与签名包
+
+- `plugin.toml`：`categories = ["themes"]`、`icon = "assets/icon.svg"`（769 B，纯 SVG；使用允许的元素/属性与本地 `url(#id)` 渐变）、两张 1400×900 PNG 截图（`[[screenshots]]`，各约 120 KiB，alt 130/125 字符）、`engines.openidea = "^1.26"`。`icon`/截图分别需要 API 1.2/1.26；当前稳定版 0.1.64 是 API 1.27、0.1.63 是 API 1.26，均兼容。
+- 发布包：`dist/wangbz73.trae-code-theme-1.0.0.oiplugin`（248,329 B；同内容 `.zip`），11 个 zip 条目：
+  `plugin.toml`、`LICENSE`、`README.md`、`assets/icon.svg`、两张截图、四份主题/方案 JSON、`SIGNATURE.json`。
+- **SHA-256**：`529c4bed0532b16e5e91573d2fb05ec9cc005cbd1ec9f4555483515c88e3f466`（`.oiplugin` 与 `.zip` 相同）。
+- **签名摘要**：`e0b30ee94704486907364205eb49e595dd4b5f82672060501459d15d55ea379c`。按 OpenIDEA v0.1.63/v0.1.64 `package.rs` + `ledger.rs`：对 `plugin.toml` + 清单引用的主题/图标/截图文件按路径排序做 BLAKE3（`path\0bytes\0`）；README/LICENSE 在官方 `pack` 里是摘要计算之后才加入，**不参与摘要**。`scripts/sign_package.py verify` 用 Ed25519 公钥验签通过；摘要与签名在重新打 README 前后保持不变，验证了文档不参与摘要。
+- **发布者公钥**：`ibyNIEXo9qO0Qgotxp6qDIPCn47tf7zX2XNvGV5iF94=`；私钥保存在仓库外（`D:\workspace\projects\TraeCodeTheme-publisher\wangbz73.key`），未进入 git 或任何发布包。
+- 本仓库 `scripts/check-theme.mjs` 校验 manifest/主题/98 token/icon/截图/categories，10/10 测试通过；zip 附 `SHA256SUMS.txt`。
+- **官方 CLI 实测（0.1.63 / API 1.26）**：
+  - `openidea-plugin check dist/wangbz73.trae-code-theme-1.0.0.oiplugin` → `wangbz73.trae-code-theme 1.0.0 — TraeCodeTheme / code: none (contributions only) / categories: themes / contributes 2 × themes / ok`，exit 0。
+  - `openidea-plugin check .` → `ok`，exit 0。
+  - `openidea-plugin index <隔离目录>`（带 publisher/key）成功生成索引：`engine: "^1.26"`、`categories: ["themes"]`、`digest: e0b30ee9…379c`，icon 被净化、`screenshots` 生成 2 张图的 bundle（含 alt）。这说明 BLAKE3 摘要、Ed25519 签名与 icon/截图格式均被官方实现接受。
+
+### 6.2 GitHub 发布
+
+- 源码提交：`a5cdf689a83995df151f50de0d75538b28937d14` → https://github.com/wangbz73/TraeCodeTheme （`main`，`v1.0.0`）。
+- Release：https://github.com/wangbz73/TraeCodeTheme/releases/tag/v1.0.0 ，资产 `wangbz73.trae-code-theme-1.0.0.oiplugin`、同名 `.zip`、`SHA256SUMS.txt`。
+- 重新下载 release 资产核对：248,329 B，SHA-256 `529c4bed…f466`，与登记条目的 `sha256` 一致；包内 `plugin.toml`/README/icon/主题/截图哈希与 `main` 提交一致。
+
+### 6.3 OpenIDEA 插件市场登记
+
+- 登记仓库：`l0ng-ai/openidea-plugins`（fork：`wangbz73/openidea-plugins`，分支 `add-wangbz73-trae-code-theme`）。
+- PR：https://github.com/l0ng-ai/openidea-plugins/pull/1272 （作者 `wangbz73`；仅新增 `publishers/wangbz73.toml`、`plugins/wangbz73.trae-code-theme.toml`）。
+- `publishers/wangbz73.toml`：`owners = ["wangbz73"]`，`keys = ["ibyNIEXo…iF94="]`；`plugins/wangbz73.trae-code-theme.toml`：`repository`、`version 1.0.0`、Release 包 URL、上述 `sha256`。
+- 本地 registry `validate --base origin/main --author wangbz73` 通过，`unittest` 18 项通过。CI（`.github/workflows/registry.yml`）会下载包、校验 SHA-256、运行最新 v0.1.64 官方 `openidea-plugin check`、生成索引并验证发布者签名。
+- **上架条件**：新 publisher 与新 plugin 由维护者人工审核；合并后索引约 1 小时进入 OpenIDEA Release（`plugins-index.json`），IDE 每日同步，设置 › 插件 › 齿轮 › 重新扫描插件可立即拉取。未合并前 OpenIDEA 搜索不到；此时可从 Release 安装签名包。
+- 截至本记录写入时：PR 已创建，CI 仍在排队/审核状态（以 PR 页面为准）；**尚未合并，尚未在市场搜到**。桌面窗口侧的安装仍受 §2 所述 CUA 限制，未被本次发布改动。
