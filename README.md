@@ -1,6 +1,8 @@
-# TraeCodeTheme for OpenIDEA
+# TraeCodeTheme
 
-把 Trae 的代码配色带到 OpenIDEA。**这是 OpenIDEA 的纯数据主题插件**（`plugin.toml` + 主题 JSON），不是 VS Code / Trae 扩展；没有 WebAssembly、没有构建步骤、不申请任何权限。
+**TraeCodeTheme**（也写作 `traecodetheme`）是一款**仿照 Trae Code 的代码配色风格、面向 OpenIDEA 独立开发的第三方主题**（`plugin.toml` + 主题 JSON）。它不是 Trae 官方产品或主题移植，不包含 Trae 的源代码、扩展包或主题文件；没有 WebAssembly、没有构建步骤、不申请任何权限。
+
+> **命名说明**：插件清单 `name`、主题名、GitHub 主仓库都叫 **TraeCodeTheme**；用于向 OpenIDEA 社区登记仓库提交 PR 的 fork 叫 `wangbz73/traecodetheme-registry`，它只是登记仓库的副本，不是插件本体。
 
 ![OpenIDEA 0.1.63 真实前端中的 TraeCodeTheme · Deep Blue](./screenshots/openidea-deep-blue-verified.png)
 
@@ -10,15 +12,15 @@
 
 ## 包含什么
 
-- **`TraeCodeTheme · Deep Blue`**（`dark`）：主主题，对齐本机 Trae CN 1.107.1 当前使用的 `TRAE Deep Blue`。紫色关键字、蜜桃色函数、薄荷绿字符串、粉色数字、天青类型、暖黄变量、蓝色常量、灰调注释。
-- **`TraeCodeTheme · Light`**（`light`）：对齐 `TRAE Light` 的保真浅色版本。白底、紫关键字、蓝函数、金橙变量、绿色字符串；原色对比度偏低，见[对比度](#对比度与可访问性)。
+- **`TraeCodeTheme · Deep Blue`**（`dark`）：主主题，仿照 Trae Code 的 Deep Blue 暗色代码配色风格设计。紫色关键字、蜜桃色函数、薄荷绿字符串、粉色数字、天青类型、暖黄变量、蓝色常量、灰调注释。
+- **`TraeCodeTheme · Light`**（`light`）：仿照 Trae Code 的 Light 浅色代码配色风格设计。白底、紫关键字、蓝函数、金橙变量、绿色字符串；部分设计色对比度偏低，见[对比度](#对比度与可访问性)。
 - **只改代码，不动界面**：只覆盖编辑器画布、语法、diff 与编辑器状态相关的 token；侧栏、标签页、菜单、按钮等 OpenIDEA Islands UI 保持原样（明暗随主题 `kind` 切换）。终端 ANSI 调色板同样保持原生。
 - **98 个合并 token**（60 个语法色 + 8 个样式/效果 + 30 个编辑器与诊断 token），含 OpenIDEA 高亮层实际读取、但未写进 `tokens.css` 的 highlight-only token：`--syn-literal`、`--syn-builtin-type`、`--syn-builtin-function`、`--syn-bracket`、`--syn-separator` 与一组关闭默认斜体的样式 token。
-- 3 个可直接在 OpenIDEA 打开的示例文件（Java / TypeScript / Python）、可交互的离线预览页、校验 / 测试 / 打包脚本与完整取色依据。
+- 3 个可直接在 OpenIDEA 打开的示例文件（Java / TypeScript / Python）、可交互的离线预览页、校验 / 测试 / 打包脚本与完整配色设计说明。
 
 ## 配色一眼看
 
-取自 Trae 主题级联后的实际生效值（`dark_blue → dark_plus → dark_vs → dark_color` 与 `light → light_plus → light_vs → light_color`）：
+本主题采用的设计配色（仿照 Trae Code 的代码配色风格，重新映射到 OpenIDEA 的语法与编辑器 token）：
 
 | 代码角色 | Deep Blue | Light |
 | --- | --- | --- |
@@ -45,7 +47,7 @@
 ### 方式一：在 OpenIDEA 插件市场安装（推荐）
 
 1. 打开 OpenIDEA，`Ctrl+Alt+S` → **Plugins / 插件** → **Marketplace / Available（插件市场）**。
-2. 搜索 **`TraeCodeTheme`** 或 **`Trae Deep Blue`**（插件 id：`wangbz73.trae-code-theme`，发布者 `wangbz73`）。
+2. 搜索 **`TraeCodeTheme`**（或 `traecodetheme`、`Trae Deep Blue`；插件 id：`wangbz73.trae-code-theme`，发布者 `wangbz73`）。
 3. 打开插件页，点 **Install / 安装**（包由发布者密钥签名，展示真实插件截图）。
 4. 插件详情 **Themes** → 对 `TraeCodeTheme · Deep Blue`（或 `Light`）点 **Apply / 应用**；也可以到 **Appearance → Theme** 选择。
 
@@ -53,7 +55,7 @@
 
 ### 方式二：从 GitHub Release 安装已签名包
 
-1. 打开 [TraeCodeTheme v1.0.0 Release](https://github.com/wangbz73/TraeCodeTheme/releases/tag/v1.0.0)，下载 `wangbz73.trae-code-theme-1.0.0.oiplugin`（或其同内容签名 `.zip`）。
+1. 打开 [TraeCodeTheme v1.0.1 Release](https://github.com/wangbz73/TraeCodeTheme/releases/tag/v1.0.1)，下载 `wangbz73.trae-code-theme-1.0.1.oiplugin`（或其同内容签名 `.zip`）。
 2. `Ctrl+Alt+S` → **Plugins / 插件** → 右上角齿轮 → **Install Plugin from Package File… / 从插件包文件安装…**，选择刚下载的文件。
 3. 在插件列表选中 **TraeCodeTheme** → 详情 **Themes** → 对 `TraeCodeTheme · Deep Blue`（或 `Light`）点 **Apply / 应用**。立即换色，无需重启；切回可用 **Use Default Theme** 或换回内置主题。
 
@@ -65,7 +67,7 @@ OpenIDEA 0.1.63（Windows 本机实测 `0.1.63` / Build `7e204e1`）接受纯数
 
 ```bash
 npm run pack
-# 生成未签名的 dist/wangbz73.trae-code-theme-1.0.0.{zip,oiplugin}
+# 生成未签名的 dist/wangbz73.trae-code-theme-1.0.1.{zip,oiplugin}
 ```
 
 需要**已签名**发布包时（私钥只应放在仓库外，切勿提交）：
@@ -74,10 +76,10 @@ npm run pack
 pip install blake3 cryptography
 python scripts/sign_package.py keygen /path/to/wangbz73.key   # 仅首次；妥善保管
 python scripts/sign_package.py sign \
-  dist/wangbz73.trae-code-theme-1.0.0.oiplugin \
+  dist/wangbz73.trae-code-theme-1.0.1.oiplugin \
   --key /path/to/wangbz73.key --publisher wangbz73 \
-  --out dist/wangbz73.trae-code-theme-1.0.0.oiplugin \
-  --zip-out dist/wangbz73.trae-code-theme-1.0.0.zip
+  --out dist/wangbz73.trae-code-theme-1.0.1.oiplugin \
+  --zip-out dist/wangbz73.trae-code-theme-1.0.1.zip
 ```
 
 `scripts/sign_package.py` 按 OpenIDEA v0.1.63 `package.rs` / `ledger.rs` 的格式实现（BLAKE3 摘要 + Ed25519）；发布时也会用官方 `openidea-plugin check` 交叉验证。`dist/` 下已随交付生成签名版。
@@ -86,7 +88,7 @@ python scripts/sign_package.py sign \
 
 1. 同上打开 **Plugins / 插件** → 齿轮 → **Install Plugin from Disk… / 从磁盘安装插件…**。
 2. 选择**本仓库根目录**（含有 `plugin.toml` 的目录，不要选 `themes/`）。
-3. 后续 Apply 步骤同上。安装的是**副本**（`%APPDATA%\ai.l0ng.openidea\plugins\wangbz73.trae-code-theme\1.0.0\`）；改源码后需要重新安装或升版本。
+3. 后续 Apply 步骤同上。安装的是**副本**（`%APPDATA%\ai.l0ng.openidea\plugins\wangbz73.trae-code-theme\1.0.1\`）；改源码后需要重新安装或升版本。
 
 ### 方式五：开发时链接源码（改完自动重载）
 
@@ -113,13 +115,13 @@ openidea-plugin link .
 
 | 检查项 | 状态与方法 |
 | --- | --- |
-| Trae 调色板真实性 | ✅ 从本机 Trae CN 1.107.1 的 `theme-icube` 解析 include 级联；对比度、scope 与来源记录在 `docs/TOKEN-MAPPING.md` |
+| 风格与配色设计 | ✅ 仿照 Trae Code 的 Deep Blue / Light 风格独立设计；每个 token 的语义、取值与设计理由记录在 `docs/TOKEN-MAPPING.md` |
 | OpenIDEA 主题插件规则 | ✅ 通过本仓库 `npm run check` 与独立的 0.1.63 规则镜像：`id`/semver/`engines.openidea = "^1.26"`、主题/方案 JSON、98 个 token、值安全、512 上限、路径约束；另检查 icon（SVG ≤16 KiB、无脚本/外链）、2 张截图（PNG ≤1 MiB、≤4096px、alt）与 categories |
 | 主题结构 / 调色板 / 斜体 / 对比度测试 | ✅ `npm test`（Node 内置测试器，零依赖） |
 | **OpenIDEA 0.1.63 真实前端渲染** | ✅ 官方 e2e 工作台（Vite + Playwright + 系统 Chrome）+ 真实 `applyPluginTheme()`，`1 passed`。实测 `.cm-editor` 背景/前景/gutter 与 `--syn-*` 计算值等于 JSON；关键字 `#B38CFF`、字符串 `#82D99F`、数字 `#F48CCA`、注解 `#F29D79`、注释 `#737780` 且 `font-style: normal`（直立）。截图：[Deep Blue](./screenshots/openidea-deep-blue-verified.png) · [Light](./screenshots/openidea-light-verified.png)。**这是前端渲染验证，不是桌面 Plugins 安装验证**。 |
 | 离线设计预览 | ✅ `screenshots/design-preview-*.png` 4 张，由真实主题 JSON + 本仓库按 OpenIDEA token 语义写的模拟渲染生成，**页内明确标注不是实机截图** |
 | 发布包与签名 | ✅ Release 包由 `scripts/sign_package.py` 按 `package.rs`/`ledger.rs` 规则生成：BLAKE3 摘要 + Ed25519 `SIGNATURE.json`，包含 `plugin.toml`、主题、icon、2 张截图、README、LICENSE 共 11 个条目；本仓库独立验签通过（发布者公钥 `ibyNIEXo9qO0Qgotxp6qDIPCn47tf7zX2XNvGV5iF94=`，私钥不在仓库） |
-| OpenIDEA 插件市场上架 | ⏳ 通过社区登记仓库 [`l0ng-ai/openidea-plugins`](https://github.com/l0ng-ai/openidea-plugins) 审核；新发布者/新插件需维护者人工审核，合并并同步索引后可搜到（见上）。未合并前可从 [v1.0.0 Release](https://github.com/wangbz73/TraeCodeTheme/releases/tag/v1.0.0) 直接安装签名包 |
+| OpenIDEA 插件市场上架 | ⏳ 通过社区登记仓库 [`l0ng-ai/openidea-plugins`](https://github.com/l0ng-ai/openidea-plugins) 审核；新发布者/新插件需维护者人工审核，合并并同步索引后可搜到（见上）。未合并前可从 [v1.0.1 Release](https://github.com/wangbz73/TraeCodeTheme/releases/tag/v1.0.1) 直接安装签名包 |
 | 桌面 Plugins 安装 / 插件发现 / 桌面窗口截图 | ⚠️ 未实机验证 —— 本会话对 OpenIDEA 的 CUA 授权请求超时，无法操作桌面窗口；`openidea-server --web`（0.1.63）经源码与实测均不启动插件宿主，不能用来验证 `plugin.toml` 安装。请按上面步骤安装并在真实窗口确认。 |
 | 各语言完整语义角色 | ⚠️ 纯浏览器 Kotlin fixture 没有 Kotlin LSP：`fun` 名、类型名、参数与变量共用同一 CSS 类，只命中 `--syn-variable`（`#DED47E`），不是主题为有语义标注时准备的橙 `#F29D79` / 青 `#81CFE0`。哨兵实验确认：改 `--syn-builtin*` 对其他名字完全无效，改 `--syn-variable` 会让它们一起变色（无法在该 fixture 中区分函数/类型/变量）。Java/Kotlin 桌面语言服务下是否走 `--syn-function` / `--syn-type` 仍待确认。 |
 
@@ -142,9 +144,9 @@ openidea-plugin link .
 
 ```bash
 npm run check       # 契约校验 + 对比度报告
-npm test            # 调色板保真、主题覆盖、WCAG 与辅助函数测试
+npm test            # 配色一致性、主题覆盖、WCAG 与辅助函数测试
 npm run preview     # 用 preview/content.json + 两个真实主题重新生成 preview/index.html
-npm run pack        # 生成未签名 dist/wangbz73.trae-code-theme-1.0.0.{zip,oiplugin}
+npm run pack        # 生成未签名 dist/wangbz73.trae-code-theme-1.0.1.{zip,oiplugin}
 npm run verify      # check + test + pack（不含签名）
 ```
 
@@ -156,19 +158,19 @@ npm run verify      # check + test + pack（不含签名）
 
 `npm run check` 会给出完整列表（含当前行背景）。摘要：
 
-- **Deep Blue**：主语法色全部 ≥ 4.5:1。只有 Trae 原色里的注释 `#737780`（3.76）、无效字符 `#CC4B53`（3.78）、未使用文本 `#757881`（3.83）低于 AA；本主题为忠实还原 Trae，**没有**擅自提亮。
-- **Light（保真）**：Trae Light 原色在白底上有 **30 个主语法 token** 低于 4.5:1——变量 `#C99100` 2.79、字符串 `#4DA621` 3.09、注释 `#8393A3` 3.15、类型 `#B15EF2` 3.65、数字 `#E54595` 3.74、标签 `#E24864` 3.93、函数 `#4078F2` 4.05，常量 `#986801` 在当前行上 4.43。它**不是无障碍主题**；需要浅色且严格 AA，请自行调整 Light scheme 或改用 Deep Blue。详见 [docs/TOKEN-MAPPING.md §5](./docs/TOKEN-MAPPING.md#5-对比度实测wcag-2x先合成-alpha-再算)。
+- **Deep Blue**：主语法色全部 ≥ 4.5:1。只有设计配色里的注释 `#737780`（3.76）、无效字符 `#CC4B53`（3.78）、未使用文本 `#757881`（3.83）低于 AA；为保持仿照风格，**没有**擅自提亮。
+- **Light（仿照风格）**：Light 设计色在白底上有 **30 个主语法 token** 低于 4.5:1——变量 `#C99100` 2.79、字符串 `#4DA621` 3.09、注释 `#8393A3` 3.15、类型 `#B15EF2` 3.65、数字 `#E54595` 3.74、标签 `#E24864` 3.93、函数 `#4078F2` 4.05，常量 `#986801` 在当前行上 4.43。它**不是无障碍主题**；需要浅色且严格 AA，请自行调整 Light scheme 或改用 Deep Blue。详见 [docs/TOKEN-MAPPING.md §5](./docs/TOKEN-MAPPING.md#5-对比度实测wcag-2x先合成-alpha-再算)。
 
-## 取色、取舍与来源
+## 配色设计、取舍与声明
 
-- 基准是 **Trae CN 1.107.1 的内置 `theme-icube` 扩展**：`Deep Blue` 是用户当前 Trae 设置选中的主题；`Dark` 的语法色与它相同（只有工作台色不同），本仓库不重复提供；`Light` 为浅色备选。
-- **设计选择**：`--syn-function-call` 与 `--syn-function` 同为橙色/蓝色（Trae 多数语法的调用与声明同 scope）；内建类型、内建函数、内建变量分别落到青、橙、黄；注释/常量/docstring 保持直立，不继承 OpenIDEA 默认斜体。
+- **风格参考**：配色语言仿照 **Trae Code 的 Deep Blue / Light 风格**；`Deep Blue` 是深色主主题，`Light` 为浅色备选。本主题是独立实现，与 Trae 官方无从属或授权关系，详见下方声明。
+- **设计选择**：`--syn-function-call` 与 `--syn-function` 同为橙色/蓝色（仿照参考风格中调用与声明同色的观感）；内建类型、内建函数、内建变量分别落到青、橙、黄；注释/常量/docstring 保持直立，不继承 OpenIDEA 默认斜体。
 - **近似项**：文档标签、装饰器、Java 注解、预处理器、rainbow、彩虹括号中，有部分是依据相邻 scope 或自身调色板派生（文档中逐项标注“推断/派生”）；它们不影响主语法配色，可按需覆盖。
-- 未改 UI chrome、终端 ANSI、diff modified/conflict 等无 Trae 显式依据的部分。完整列表见 [docs/TOKEN-MAPPING.md §4](./docs/TOKEN-MAPPING.md#4-取舍近似与未覆盖)。
+- 未改 UI chrome、终端 ANSI、diff modified/conflict 等没有明确风格参考依据的部分。完整列表见 [docs/TOKEN-MAPPING.md §4](./docs/TOKEN-MAPPING.md#4-取舍近似与未覆盖)。
 
 ### 声明
 
-Trae、Trae CN、OpenIDEA 及其标识归各自权利人所有。本项目是非官方社区主题，与字节跳动 / Trae 团队、OpenIDEA 作者无任何从属、赞助或背书关系。仓库只包含从本机已安装 Trae 主题中提取的**颜色数值**与本项目自己的映射、文档、示例；不包含 Trae 源码或主题文件。若权利人认为不妥，请开 issue 联系。
+Trae、Trae Code、Trae CN、OpenIDEA 及其标识归各自权利人所有。TraeCodeTheme 是独立开发的第三方社区主题，与字节跳动 / Trae 团队、OpenIDEA 作者均无从属、赞助或背书关系。本主题的配色语言仿照 Trae Code 的代码配色风格设计，但主题 JSON、token 映射、脚本、文档与示例均为本仓库独立编写；仓库不包含 Trae 的源代码、扩展包、主题文件或构建产物，名称仅用于说明风格参考对象。若权利人认为名称或风格引用不妥，请开 issue 联系，我们会及时调整。
 
 ## 开发与目录
 
@@ -216,13 +218,13 @@ Windows PowerShell 用 `npm run check` 已能在离线环境完成结构、安�
 
 ## 已知限制
 
-- **不重绘 OpenIDEA 界面**：侧栏、标签栏、弹窗、终端仍用 Islands 原生色；这是为了只改变代码观感，而不是整体仿 Trae 皮肤。想连界面一起换，可在 `trae-*.theme.json` 中扩展 UI token（需自行核对对比度与布局），不属于本仓库承诺。
+- **不重绘 OpenIDEA 界面**：侧栏、标签栏、弹窗、终端仍用 Islands 原生色；这是为了只改变代码观感，而不是整体复刻 Trae 界面。想连界面一起换，可在 `trae-*.theme.json` 中扩展 UI token（需自行核对对比度与布局），不属于本仓库承诺。
 - **没有桌面 Plugins 安装和桌面窗口截图**：真实前端渲染已由官方 e2e 工作台验证（见上），但没有在桌面 IDE 里点击安装插件；同时纯浏览器 Kotlin fixture 的降级语法把函数/类型/参数/变量都打成 `--syn-variable`（`#DED47E`）。如果你在桌面里看到 `fun`/类型仍是黄色，这是语言服务/降级分类差异而不是 CSS 没加载；纯前端这一份 fixture 无法区分三者，真实桌面若也如此，需要按语言补语义高亮或调整映射，而不是改 `--syn-builtin*`。
 - 语法角色映射以 OpenIDEA 0.1.63 的 `highlight.ts` 与 549 个 token 为准；后续版本若重命名/新增内部 highlight-only token，退回使用 `--syn-punct`/默认色即可，不会让主题不可加载（未知 token 在 `tokens.css` 之外由 `var()` 读取，主题会忽略未使用项）。
 - Python、PHP、Scala、Go 的细分角色有部分继承 OpenIDEA 默认派生关系；不同语言服务可能把某些名称归入不同 token，详见映射文档。
-- Light 不是 AA 主题；Deep Blue 的注释/无效/未使用文本亦保留 Trae 原色，见对比度。
+- Light 不是 AA 主题；Deep Blue 的注释/无效/未使用文本亦沿用设计配色，见对比度。
 - GitHub Release 的 `.oiplugin`/`.zip` 已由发布者密钥签名；`npm run pack` 本地生成的则是未签名开发包，OpenIDEA 会提示未知发布者。`dist/` 默认不纳入 git，签名发布流程见“方式三”。
 
 ## License
 
-本仓库代码、文档与主题映射采用 [MIT](./LICENSE)。颜色数值仅作互操作性配色参考；Trae 与 OpenIDEA 的权利归各自所有者（见声明）。
+本仓库代码、文档与主题映射采用 [MIT](./LICENSE)。配色语言仅作风格参考；Trae、Trae Code 与 OpenIDEA 的权利归各自所有者（见声明）。

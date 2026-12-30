@@ -1,8 +1,8 @@
 {
   "name": "traecodetheme-openidea",
   "displayName": "TraeCodeTheme for OpenIDEA",
-  "description": "Trae Deep Blue / Light code colours as a data-only OpenIDEA theme plugin. Editor and syntax only; native OpenIDEA UI chrome stays untouched.",
-  "version": "1.0.0",
+  "description": "TraeCodeTheme — an independently developed OpenIDEA theme inspired by the Trae Code Deep Blue / Light colour style. Data-only; native OpenIDEA UI untouched.",
+  "version": "1.0.1",
   "private": true,
   "license": "MIT",
   "repository": {

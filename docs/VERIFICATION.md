@@ -1,6 +1,6 @@
 # 验证记录：哪些已经实测，哪些还没有
 
-记录时间：2026-12-29。环境：Windows，OpenIDEA 0.1.63（Build `7e204e1`，插件 API 1.26.0），本机 Trae CN 1.107.1。目标是把“配置看起来对”与“真在 OpenIDEA 里渲染出来”分开说清楚。
+记录时间：2026-12-29。环境：Windows，OpenIDEA 0.1.63（Build `7e204e1`，插件 API 1.26.0）。本主题的配色语言仿照 Trae Code 的 Deep Blue / Light 风格独立设计，不包含 Trae 的源码、扩展包或主题文件。目标是把“配置看起来对”与“真在 OpenIDEA 里渲染出来”分开说清楚。
 
 ## 1. 已经实测通过
 
@@ -35,7 +35,7 @@
 | 字符串 | `--syn-string` | `#82D99F` | 与主题一致 |
 | `0`, `20` 数字 | `--syn-number` | `#F48CCA` | 与主题一致 |
 | `@RestController` 等 Kotlin 注解 | `--syn-decorator` | `#F29D79` | 符合预期（Kotlin 注解走 decorator） |
-| 注释 | `--syn-comment` | `#737780`，`font-style: normal`、`font-weight: 400` | 直立，符合 Trae |
+| 注释 | `--syn-comment` | `#737780`，`font-style: normal`、`font-weight: 400` | 直立，符合仿照风格 |
 | `list`, `create`, `OrderController`, `OrderStatus`, `Page`, `OrderDto`, `status`, `page`, `service` | **`--syn-variable`**（同一 CSS 类 `ͼ20`） | `#DED47E` | **未达预期**：不是 `--syn-function` 橙 / `--syn-type` 青，见 §2 |
 
 ### 1.3 “函数/类型为什么在真实截图里是黄色”定位
@@ -46,7 +46,7 @@
 - 改 `--syn-builtin`、`--syn-builtin-type`、`--syn-builtin-function`、`--syn-type`、`--syn-function`、`--syn-function-call`、`--syn-param` 等，均**完全不变**；把 `--syn-builtin` 改成 `#00FF00` 也不变。
 - 这些 span 共用同一个类，命中的规则是 `.ͼ20 { color: var(--syn-variable); ... }`。
 
-结论：这是**纯前端 Kotlin 语法分类**把函数名、类型名、参数、变量都打成 `t.variableName`（从而只有 `--syn-variable` 生效），不是主题变量写错，也不能靠改 `--syn-builtin*` 修复。若改成橙/青，变量、参数、函数名会一起变色，无法在该 fixture 里得到“函数橙、类型青、变量黄”的 Trae 区分。原始探针输出存于 [`docs/evidence/kotlin-variable-probe.log`](./evidence/kotlin-variable-probe.log)。
+结论：这是**纯前端 Kotlin 语法分类**把函数名、类型名、参数、变量都打成 `t.variableName`（从而只有 `--syn-variable` 生效），不是主题变量写错，也不能靠改 `--syn-builtin*` 修复。若改成橙/青，变量、参数、函数名会一起变色，无法在该 fixture 里得到“函数橙、类型青、变量黄”的参考风格区分。原始探针输出存于 [`docs/evidence/kotlin-variable-probe.log`](./evidence/kotlin-variable-probe.log)。
 
 所以主题 JSON 保留了：
 

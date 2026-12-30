@@ -17,7 +17,7 @@ const byId = Object.fromEntries(result.themes.map((theme) => [theme.theme.id, th
 test("the plugin passes the offline OpenIDEA validator", () => {
   assert.deepEqual(result.errors, []);
   assert.equal(result.manifest.id, "wangbz73.trae-code-theme");
-  assert.equal(result.manifest.version, "1.0.0");
+  assert.equal(result.manifest.version, "1.0.1");
   assert.equal(result.manifest["engines.openidea"], "^1.26");
   assert.equal(result.themes.length, 2);
 });
