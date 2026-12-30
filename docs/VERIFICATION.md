@@ -79,7 +79,7 @@
 
 - 未修改 `%APPDATA%\ai.l0ng.openidea` / 用户的 `settings.toml`，未在用户真实的 OpenIDEA 插件目录安装主题。
 - 所有实验在隔离的临时 worktree / home 下进行；测试生成的 `.openidea/` 项目状态已从仓库清除。
-- 想实际使用：按 README「安装」安装 `dist/wangbz73.trae-code-theme-1.0.0.zip` 并 Apply；**你的真实桌面尚未被改动**。
+- 想实际使用：按 README「安装」安装 `dist/wangbz73.trae-code-theme-1.0.1.zip` 并 Apply；**你的真实桌面尚未被改动**。
 
 ## 5. 复跑入口
 
@@ -94,36 +94,37 @@
 ### 6.1 市场上架元数据与签名包
 
 - `plugin.toml`：`categories = ["themes"]`、`icon = "assets/icon.svg"`（769 B，纯 SVG；使用允许的元素/属性与本地 `url(#id)` 渐变）、两张 1400×900 PNG 截图（`[[screenshots]]`，各约 120 KiB，alt 130/125 字符）、`engines.openidea = "^1.26"`。`icon`/截图分别需要 API 1.2/1.26；当前稳定版 0.1.64 是 API 1.27、0.1.63 是 API 1.26，均兼容。
-- 发布包：`dist/wangbz73.trae-code-theme-1.0.0.oiplugin`（248,329 B；同内容 `.zip`），11 个 zip 条目：
+- 发布包：`dist/wangbz73.trae-code-theme-1.0.1.oiplugin`（248,517 B；同内容 `.zip`），11 个 zip 条目：
   `plugin.toml`、`LICENSE`、`README.md`、`assets/icon.svg`、两张截图、四份主题/方案 JSON、`SIGNATURE.json`。
-- **SHA-256**：`529c4bed0532b16e5e91573d2fb05ec9cc005cbd1ec9f4555483515c88e3f466`（`.oiplugin` 与 `.zip` 相同）。
-- **签名摘要**：`e0b30ee94704486907364205eb49e595dd4b5f82672060501459d15d55ea379c`。按 OpenIDEA v0.1.63/v0.1.64 `package.rs` + `ledger.rs`：对 `plugin.toml` + 清单引用的主题/图标/截图文件按路径排序做 BLAKE3（`path\0bytes\0`）；README/LICENSE 在官方 `pack` 里是摘要计算之后才加入，**不参与摘要**。`scripts/sign_package.py verify` 用 Ed25519 公钥验签通过；摘要与签名在重新打 README 前后保持不变，验证了文档不参与摘要。
+- **SHA-256**：`bacee6b0d7a5b3d9d444acd046fa9371ba04cdf363f080668f1ea609f85493e1`（`.oiplugin` 与 `.zip` 相同）。
+- **签名摘要**：`a3e083a577e808d7b798641dfd201fe18ff98a9f45e13aa63b38e709e05f6c62`。按 OpenIDEA v0.1.63/v0.1.64 `package.rs` + `ledger.rs`：对 `plugin.toml` + 清单引用的主题/图标/截图文件按路径排序做 BLAKE3（`path\0bytes\0`）；README/LICENSE 在官方 `pack` 里是摘要计算之后才加入，**不参与摘要**。`scripts/sign_package.py verify` 用 Ed25519 公钥验签通过；摘要与签名在重新打 README 前后保持不变，验证了文档不参与摘要。
 - **发布者公钥**：`ibyNIEXo9qO0Qgotxp6qDIPCn47tf7zX2XNvGV5iF94=`；私钥保存在仓库外（`D:\workspace\projects\TraeCodeTheme-publisher\wangbz73.key`），未进入 git 或任何发布包。
 - 本仓库 `scripts/check-theme.mjs` 校验 manifest/主题/98 token/icon/截图/categories，10/10 测试通过；zip 附 `SHA256SUMS.txt`。
 - **官方 CLI 实测（0.1.63 / API 1.26）**：
-  - `openidea-plugin check dist/wangbz73.trae-code-theme-1.0.0.oiplugin` → `wangbz73.trae-code-theme 1.0.0 — TraeCodeTheme / code: none (contributions only) / categories: themes / contributes 2 × themes / ok`，exit 0。
+  - `openidea-plugin check dist/wangbz73.trae-code-theme-1.0.1.oiplugin` → `wangbz73.trae-code-theme 1.0.1 — TraeCodeTheme / code: none (contributions only) / categories: themes / contributes 2 × themes / ok`，exit 0。
   - `openidea-plugin check .` → `ok`，exit 0。
-  - `openidea-plugin index <隔离目录>`（带 publisher/key）成功生成索引：`engine: "^1.26"`、`categories: ["themes"]`、`digest: e0b30ee9…379c`，icon 被净化、`screenshots` 生成 2 张图的 bundle（含 alt）。这说明 BLAKE3 摘要、Ed25519 签名与 icon/截图格式均被官方实现接受。
+  - `openidea-plugin index <隔离目录>`（带 publisher/key）成功生成索引：`engine: "^1.26"`、`categories: ["themes"]`、`digest: a3e083a5…6c62`，icon 被净化、`screenshots` 生成 2 张图的 bundle（含 alt）。这说明 BLAKE3 摘要、Ed25519 签名与 icon/截图格式均被官方实现接受。
 
 ### 6.2 GitHub 发布
 
-- 源码提交：`a5cdf689a83995df151f50de0d75538b28937d14` → https://github.com/wangbz73/TraeCodeTheme （`main`，`v1.0.0`）。
-- Release：https://github.com/wangbz73/TraeCodeTheme/releases/tag/v1.0.0 ，资产 `wangbz73.trae-code-theme-1.0.0.oiplugin`、同名 `.zip`、`SHA256SUMS.txt`。
-- 重新下载 release 资产核对：248,329 B，SHA-256 `529c4bed…f466`，与登记条目的 `sha256` 一致；包内 `plugin.toml`/README/icon/主题/截图哈希与 `main` 提交一致。
+- 源码提交：`7bd9beac24af6bb51684a59b015ef6d0a3cd99a3` → https://github.com/wangbz73/TraeCodeTheme （`v1.0.1` tag；`main` 后续可继续前进）。
+- Release：https://github.com/wangbz73/TraeCodeTheme/releases/tag/v1.0.1 ，资产 `wangbz73.trae-code-theme-1.0.1.oiplugin`、同名 `.zip`、`SHA256SUMS.txt`。GitHub API 报告资产 digest 与本地 SHA-256 一致（248,517 B，`bacee6b0…93e1`）。
+- 旧的 v1.0.0 release 与 tag 已被删除（它从未进入市场索引，删除是为了不保留旧版版权措辞与旧包）；`v1.0.1` 为唯一当前 Release。
 
 ### 6.3 OpenIDEA 插件市场登记
 
-- 登记仓库：`l0ng-ai/openidea-plugins`（fork：`wangbz73/openidea-plugins`，分支 `add-wangbz73-trae-code-theme`）。
+- 登记仓库：`l0ng-ai/openidea-plugins`（fork：`wangbz73/traecodetheme-registry`，分支 `add-wangbz73-trae-code-theme`）。fork 原名 `wangbz73/openidea-plugins`，2026-12-30 改名为 `traecodetheme-registry`（避免与上游仓库/插件本体混淆，PR #1272 保持打开，head repo 自动更新）。
 - PR：https://github.com/l0ng-ai/openidea-plugins/pull/1272 （作者 `wangbz73`；仅新增 `publishers/wangbz73.toml`、`plugins/wangbz73.trae-code-theme.toml`）。
-- 维护者 `l0ng-ai` 已于 2026-12-30 12:56Z 审核并 **APPROVED**：确认包内 10 个 payload 文件与 tag 源码逐字节一致、无 capabilities、无可执行代码、SHA-256 正确；同时说明“Merge still requires a passing registry check”。由于 Actions runner 排队，`registry` check 自 12:43Z 起一直为 queued；已在 PR 评论询问是否需要人工触发首次贡献者工作流，未获回复前不能合并、也不会出现在市场搜索结果中。
-- `publishers/wangbz73.toml`：`owners = ["wangbz73"]`，`keys = ["ibyNIEXo…iF94="]`；`plugins/wangbz73.trae-code-theme.toml`：`repository`、`version 1.0.0`、Release 包 URL、上述 `sha256`。
+- 维护者 `l0ng-ai` 曾于 2026-12-30 12:56Z 对 1.0.0 修订（commit `23dad3b`）**APPROVED**：确认包内 10 个 payload 文件与源码一致、无 capabilities、无可执行代码、SHA-256 正确；同时说明“Merge still requires a passing registry check”。
+- 因命名与版权措辞调整，PR 于 13:17Z 更新到 **1.0.1**（commit `809a473`，仅替换 `plugins/wangbz73.trae-code-theme.toml` 的版本/URL/sha256；publisher key 不变），并留言请维护者复核/重新批准。旧 approval 记录在 commit `23dad3b` 上；新 commit 的 CI run（`52758091753`）为 pending/queued，尚未合并，因此**仍未出现在市场搜索结果中**。
+- `publishers/wangbz73.toml`：`owners = ["wangbz73"]`，`keys = ["ibyNIEXo…iF94="]`；`plugins/wangbz73.trae-code-theme.toml`：`repository`、`version 1.0.1`、Release 包 URL、`sha256 = bacee6b0…93e1`。
 - 本地 registry `validate --base origin/main --author wangbz73` 通过，`unittest` 18 项通过。CI（`.github/workflows/registry.yml`）会下载包、校验 SHA-256、运行最新 v0.1.64 官方 `openidea-plugin check`、生成索引并验证发布者签名。
-- **按 CI 顺序的本地端到端模拟（隔离 `openidea-registry-mini`，官方 CLI 0.1.63 / API 1.26）**：
-  - `python scripts/registry.py fetch out`：从 Release URL 下载 `wangbz73.trae-code-theme-1.0.0.oiplugin`（248,329 B），SHA-256 校验通过，写出含 `wangbz73` 公钥的索引骨架；
+- **按 CI 顺序的本地端到端模拟（隔离 `openidea-registry-mini-101`，官方 CLI 0.1.63 / API 1.26）**：
+  - `python scripts/registry.py fetch out`：从 Release URL 下载 `wangbz73.trae-code-theme-1.0.1.oiplugin`（248,517 B），SHA-256 校验通过，写出含 `wangbz73` 公钥的索引骨架；
   - `openidea-plugin check out/…oiplugin` → `ok`，exit 0；
-  - `openidea-plugin index out --out out/index.json` → 验签成功，生成 `wangbz73.trae-code-theme 1.0.0 (plugin API ^1.26)`，exit 0；
+  - `openidea-plugin index out --out out/index.json` → 验签成功，生成 `wangbz73.trae-code-theme 1.0.1 (plugin API ^1.26)`，exit 0；
   - `python scripts/registry.py annotate out/index.json --assets assets.json` → exit 0。
-  - 最终索引条目：`id=wangbz73.trae-code-theme`、`name=TraeCodeTheme`、`version=1.0.0`、`publisher=wangbz73`、`engine=^1.26`、`categories=[themes]`、`homepage=https://github.com/wangbz73/TraeCodeTheme`、`digest=e0b30e…379c`、`capabilities=[]`、`icon=True`、`screenshots=2`。
+  - 最终索引条目：`id=wangbz73.trae-code-theme`、`name=TraeCodeTheme`、`version=1.0.1`、`publisher=wangbz73`、`engine=^1.26`、`categories=[themes]`、`homepage=https://github.com/wangbz73/TraeCodeTheme`、`digest=a3e083a5…6c62`、`capabilities=[]`、`icon=True`、`screenshots=2`。
   - 说明：该模拟用 0.1.63 CLI；CI 会用最新的 v0.1.64 CLI 再跑，`catalog` 步骤未在 Windows 上模拟（与插件内容无关）。
 - **上架条件**：新 publisher 与新 plugin 由维护者人工审核；合并后索引约 1 小时进入 OpenIDEA Release（`plugins-index.json`），IDE 每日同步，设置 › 插件 › 齿轮 › 重新扫描插件可立即拉取。未合并前 OpenIDEA 搜索不到；此时可从 Release 安装签名包。
-- 截至本记录写入时：PR 已获维护者批准，CI 仍在排队（以 PR 页面为准）；**尚未合并，尚未在市场搜到**。桌面窗口侧的安装仍受 §2 所述 CUA 限制，未被本次发布改动。
+- 截至本记录写入时：PR 1.0.1 更新已推送，CI 仍在排队/等待维护者复核（以 PR 页面为准）；**尚未合并，尚未在市场搜到**。桌面窗口侧的安装仍受 §2 所述 CUA 限制，未被本次发布改动。
