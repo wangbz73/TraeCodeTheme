@@ -1,41 +1,22 @@
 {
-  "name": "trae-code-theme",
-  "displayName": "TraeCodeTheme",
-  "description": "Open-source JetBrains IDEA style syntax highlighting for Trae / VS Code. Token colors only, editor UI untouched.",
-  "version": "0.1.0",
-  "publisher": "wangbz73",
+  "name": "traecodetheme-openidea",
+  "displayName": "TraeCodeTheme for OpenIDEA",
+  "description": "Trae Deep Blue / Light code colours as a data-only OpenIDEA theme plugin. Editor and syntax only; native OpenIDEA UI chrome stays untouched.",
+  "version": "1.0.0",
+  "private": true,
   "license": "MIT",
-  "engines": {
-    "vscode": "^1.60.0"
-  },
-  "categories": [
-    "Themes"
-  ],
-  "keywords": [
-    "theme",
-    "trae",
-    "idea",
-    "intellij",
-    "darcula",
-    "syntax",
-    "color-theme"
-  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/wangbz73/TraeCodeTheme.git"
   },
-  "contributes": {
-    "themes": [
-      {
-        "label": "TraeCodeTheme IDEA Dark",
-        "uiTheme": "vs-dark",
-        "path": "./themes/idea-dark-color-theme.json"
-      },
-      {
-        "label": "TraeCodeTheme IDEA Light",
-        "uiTheme": "vs",
-        "path": "./themes/idea-light-color-theme.json"
-      }
-    ]
+  "scripts": {
+    "check": "node scripts/check-theme.mjs",
+    "test": "node --test tests/theme.test.mjs",
+    "preview": "node scripts/build-preview.mjs",
+    "pack": "node scripts/pack.mjs",
+    "verify": "npm run check && npm test && npm run pack"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

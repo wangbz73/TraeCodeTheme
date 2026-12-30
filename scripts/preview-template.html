@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraeCodeTheme · OpenIDEA 离线设计预览</title>
+<style>
+  :root {
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+    --sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    --page: #090c12;
+    --page-text: #e7eaf2;
+    --page-muted: #8790a3;
+    --hair: rgba(255, 255, 255, 0.10);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(ellipse 900px 420px at 8% -8%, rgba(179, 140, 255, 0.20), transparent 65%),
+      radial-gradient(ellipse 780px 400px at 100% 4%, rgba(129, 207, 224, 0.13), transparent 62%),
+      radial-gradient(ellipse 800px 440px at 52% 110%, rgba(242, 157, 121, 0.10), transparent 65%),
+      var(--page);
+    color: var(--page-text);
+    font-family: var(--sans);
+    padding: 14px 24px 12px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .ribbon {
+    max-width: 1460px;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(140deg, #b38cff 0%, #81cfe0 48%, #82d99f 100%);
+    display: grid; place-items: center;
+    color: #11151d; font-family: var(--mono); font-size: 17px; font-weight: 800;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 8px 22px rgba(0,0,0,.35);
+  }
+  .brand-name { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
+  .brand-name span { color: #ab93ff; font-weight: 600; }
+  .brand-sub { font-size: 11.5px; color: var(--page-muted); margin-top: 3px; letter-spacing: 0.01em; }
+  .ribbon-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .theme-switch { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: rgba(255,255,255,.055); border: 1px solid var(--hair); }
+  .theme-switch button {
+    appearance: none; border: 0; background: transparent; color: #aab1c2;
+    font-family: var(--sans); font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 7px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; transition: background .15s, color .15s;
+  }
+  .theme-switch button:hover { color: #fff; background: rgba(255,255,255,.06); }
+  .theme-switch button[aria-pressed="true"] { color: #10131a; background: #e9ecf4; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .theme-switch i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--dot, #b38cff); box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+  .offline-tag {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .07em; color: #f4c88f;
+    border: 1px solid rgba(244, 200, 143, .28); background: rgba(244, 200, 143, .08);
+    padding: 7px 10px; border-radius: 8px; white-space: nowrap;
+  }
+  .app {
+    max-width: 1460px; margin: 0 auto; border-radius: 14px; overflow: hidden;
+    background: var(--ui-frame);
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 34px 80px rgba(0,0,0,.54), 0 4px 14px rgba(0,0,0,.35);
+    display: flex; flex-direction: column;
+  }
+  .app[data-mode="dark"] {
+    --ui-frame: #26282c; --ui-island: #191a1c; --ui-elev: #212326;
+    --ui-border: #34373d; --ui-border-soft: #26282c;
+    --ui-fg: #d1d3d9; --ui-strong: #eceef4; --ui-muted: #9297a4; --ui-subtle: #6f7480;
+    --ui-selected: #2a4371; --ui-hover: rgba(255,255,255,.07);
+    --ui-accent: #3871e1; --ui-link: #71a1fe;
+    --tab-bg: #233558; --tab-border: #2e4d89;
+    --ui-shadow: rgba(0,0,0,.35);
+    --token-badge-bg: rgba(255,255,255,.06);
+  }
+  .app[data-mode="light"] {
+    --ui-frame: #e9eaee; --ui-island: #ffffff; --ui-elev: #f7f8f9;
+    --ui-border: #d9dce3; --ui-border-soft: #ebecf0;
+    --ui-fg: #30343a; --ui-strong: #111214; --ui-muted: #6c707e; --ui-subtle: #8c909c;
+    --ui-selected: #d0dffe; --ui-hover: rgba(0,0,0,.055);
+    --ui-accent: #3871e1; --ui-link: #2f5eb9;
+    --tab-bg: #e3ebfe; --tab-border: #a7c5ff;
+    --ui-shadow: rgba(30,40,60,.16);
+    --token-badge-bg: rgba(0,0,0,.045);
+  }
+  /* ── OpenIDEA Islands chrome (fixed; not replaced by the theme) ───────── */
+  .titlebar {
+    height: 34px; flex: 0 0 34px; background: var(--ui-frame); color: var(--ui-muted);
+    display: flex; align-items: center; gap: 10px; padding: 0 14px;
+    border-bottom: 1px solid var(--ui-border-soft); font-size: 12px;
+  }
+  .app-mark {
+    width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center;
+    background: linear-gradient(140deg, #b38cff, #81cfe0 55%, #82d99f); color: #12161d;
+    font-family: var(--mono); font-weight: 800; font-size: 11px;
+  }
+  .title-app { color: var(--ui-fg); font-weight: 700; letter-spacing: .01em; }
+  .title-divider { width: 1px; height: 14px; background: var(--ui-border); }
+  .title-path { color: var(--ui-muted); font-size: 11.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .title-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; color: var(--ui-muted); font-size: 12px; }
+  .win-btn { width: 30px; height: 24px; border-radius: 5px; display: grid; place-items: center; font-size: 12px; }
+  .win-btn.close { color: #c9757d; }
+  .workbench { display: flex; align-items: stretch; min-height: 830px; }
+
+  /* ── Sidebar ──────────────────────────────────────────────────────────── */
+  .sidebar {
+    width: 218px; flex: 0 0 218px; background: var(--ui-island); color: var(--ui-fg);
+    border-right: 1px solid var(--ui-border-soft); padding: 12px 9px 16px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .side-label {
+    font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ui-subtle);
+    padding: 3px 9px 7px; font-weight: 700;
+  }
+  .tree-row {
+    height: 27px; display: flex; align-items: center; gap: 7px; padding: 0 8px; border-radius: 6px;
+    font-size: 12px; color: var(--ui-fg); white-space: nowrap; text-decoration: none; cursor: default;
+  }
+  .tree-row.clickable { cursor: pointer; }
+  .tree-row.clickable:hover { background: var(--ui-hover); }
+  .tree-row.selected { background: var(--ui-selected); color: var(--ui-strong); font-weight: 600; }
+  .app[data-mode="light"] .tree-row.selected { color: #10244f; }
+  .tree-row .chev { color: var(--ui-subtle); font-size: 9px; width: 10px; text-align: center; flex: 0 0 10px; }
+  .tree-row .name { overflow: hidden; text-overflow: ellipsis; }
+  .tree-row .count { margin-left: auto; color: var(--ui-subtle); font-size: 10.5px; }
+  .file-badge {
+    width: 18px; height: 18px; flex: 0 0 18px; border-radius: 4px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 800; font-size: 8px; letter-spacing: -0.03em;
+    background: var(--token-badge-bg); color: var(--ui-muted);
+  }
+  .file-badge.java { color: #e9956f; }
+  .file-badge.ts { color: #66b6f2; }
+  .file-badge.py { color: #d5c264; }
+  .file-badge.json { color: #b38cff; }
+  .file-badge.md { color: #81cfe0; }
+  .file-badge.toml { color: #8ed9a0; }
+  .app[data-mode="light"] .file-badge.java { color: #b14c24; }
+  .app[data-mode="light"] .file-badge.ts { color: #1764a8; }
+  .app[data-mode="light"] .file-badge.py { color: #776000; }
+  .app[data-mode="light"] .file-badge.json { color: #6d31c4; }
+  .app[data-mode="light"] .file-badge.md { color: #006a7d; }
+  .app[data-mode="light"] .file-badge.toml { color: #256d3d; }
+  .side-spacer { flex: 1; }
+  .side-card {
+    margin: 12px 5px 0; padding: 11px 11px 10px; border-radius: 9px;
+    background: var(--ui-elev); border: 1px solid var(--ui-border-soft);
+  }
+  .side-card-title { font-size: 11px; font-weight: 700; color: var(--ui-fg); display: flex; align-items: center; gap: 6px; }
+  .side-card-title i { width: 7px; height: 7px; border-radius: 50%; background: #82d99f; box-shadow: 0 0 0 3px rgba(130,217,159,.13); }
+  .side-card p { margin: 6px 0 0; color: var(--ui-muted); font-size: 10.5px; line-height: 1.55; }
+
+  /* ── Editor pane ──────────────────────────────────────────────────────── */
+  .editor-pane { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; background: var(--bg-editor); }
+  .tabs {
+    height: 40px; flex: 0 0 40px; display: flex; align-items: stretch; background: var(--ui-island);
+    border-bottom: 1px solid var(--ui-border-soft); overflow: hidden;
+  }
+  .tab {
+    appearance: none; border: 0; border-right: 1px solid var(--ui-border-soft); background: transparent;
+    color: var(--ui-muted); font-family: var(--sans); font-size: 12px; font-weight: 500;
+    padding: 0 18px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap;
+  }
+  .tab:hover { color: var(--ui-fg); background: var(--ui-hover); }
+  .tab[aria-selected="true"] {
+    background: var(--tab-bg); color: var(--ui-strong); font-weight: 650;
+    box-shadow: inset 0 2px 0 var(--tab-border);
+  }
+  .tabs-spacer { flex: 1; }
+  .tabs-meta { display: flex; align-items: center; gap: 8px; padding-right: 14px; font-size: 10.5px; color: var(--ui-subtle); }
+  .kbd { font-family: var(--mono); font-size: 9.5px; padding: 2px 5px; border-radius: 4px; border: 1px solid var(--ui-border); color: var(--ui-muted); }
+  .breadcrumb {
+    height: 29px; flex: 0 0 29px; display: flex; align-items: center; gap: 7px; padding: 0 18px;
+    background: var(--bg-editor); color: var(--ui-muted); font-size: 11px; border-bottom: 1px solid var(--ui-border-soft);
+    white-space: nowrap; overflow: hidden;
+  }
+  .breadcrumb .crumb-current { color: var(--ui-fg); font-weight: 600; }
+  .breadcrumb .crumb-sep { color: var(--ui-subtle); font-size: 10px; }
+  .breadcrumb .crumb-badge { margin-left: auto; font-size: 10px; color: var(--ui-subtle); }
+  .editor { flex: 1 1 auto; min-height: 0; background: var(--bg-editor); overflow: hidden; }
+  .editor-scroll { padding: 9px 0 12px; }
+  .file-panel { display: none; }
+  .file-panel.active { display: block; }
+  .code-line {
+    display: flex; align-items: baseline; height: 20px; line-height: 20px;
+    font-family: var(--mono); font-size: 13px; font-variant-ligatures: none;
+    letter-spacing: -0.01em;
+  }
+  .code-line.current { background: var(--bg-current-line); }
+  .ln {
+    flex: 0 0 58px; width: 58px; text-align: right; padding-right: 16px;
+    color: var(--fg-line-number); font-size: 11.5px; user-select: none;
+  }
+  .code-line.current .ln { color: var(--fg-line-number-current); }
+  .src { white-space: pre; color: var(--fg-editor); padding-right: 26px; flex: 1; }
+  .code-line.current .src::after {
+    content: ""; display: inline-block; width: 2px; height: 16px; margin-left: 1px; vertical-align: -3px;
+    background: var(--caret);
+  }
+  .statusbar {
+    height: 26px; flex: 0 0 26px; display: flex; align-items: center; gap: 15px; padding: 0 14px;
+    background: var(--ui-island); border-top: 1px solid var(--ui-border-soft);
+    color: var(--ui-muted); font-size: 11px; white-space: nowrap; overflow: hidden;
+  }
+  .status-item { display: inline-flex; align-items: center; gap: 5px; }
+  .status-branch { color: var(--ui-fg); font-weight: 600; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #82d99f; }
+  .status-right { margin-left: auto; display: flex; align-items: center; gap: 15px; }
+  .status-theme { color: var(--ui-fg); }
+
+  /* ── Inspector (design-preview palette legend, not part of the IDE) ─── */
+  .inspector {
+    width: 248px; flex: 0 0 248px; background: var(--ui-island); border-left: 1px solid var(--ui-border-soft);
+    padding: 16px 15px 16px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .insp-kicker { font-size: 9.5px; font-weight: 800; letter-spacing: .13em; color: var(--ui-subtle); }
+  .insp-title-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .insp-title { font-size: 16px; font-weight: 750; color: var(--ui-strong); letter-spacing: -0.01em; }
+  .insp-kind { font-size: 10.5px; font-weight: 650; color: var(--ui-muted); text-transform: uppercase; letter-spacing: .05em; }
+  .insp-desc { margin: -6px 0 0; color: var(--ui-muted); font-size: 11px; line-height: 1.55; }
+  .insp-section { border-top: 1px solid var(--ui-border-soft); padding-top: 12px; }
+  .insp-h {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .11em; color: var(--ui-subtle); text-transform: uppercase;
+    margin: 0 0 7px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .insp-h span { font-weight: 500; letter-spacing: 0; text-transform: none; font-size: 10px; }
+  .swatch-row { display: flex; align-items: center; gap: 8px; height: 26px; border-radius: 5px; padding: 0 4px; margin: 0 -4px; }
+  .swatch-row:hover { background: var(--ui-hover); }
+  .swatch {
+    width: 17px; height: 17px; border-radius: 5px; flex: 0 0 17px;
+    box-shadow: inset 0 0 0 1px rgba(128,128,128,.24);
+  }
+  .swatch-name { font-size: 11.5px; color: var(--ui-fg); font-weight: 550; }
+  .swatch-role { font-size: 10px; color: var(--ui-subtle); font-family: var(--mono); }
+  .swatch-hex { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--ui-muted); letter-spacing: .01em; }
+  .insp-foot {
+    margin-top: auto; padding: 10px 11px; border-radius: 8px; background: var(--ui-elev);
+    border: 1px solid var(--ui-border-soft); color: var(--ui-muted); font-size: 10.5px; line-height: 1.6;
+  }
+  .insp-foot b { color: var(--ui-fg); font-weight: 650; }
+  .quote {
+    max-width: 1460px; margin: 9px auto 0; color: var(--page-muted); font-size: 11px; line-height: 1.55;
+    display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+  .quote code { font-family: var(--mono); color: #c9cedb; font-size: 10.5px; }
+  .quote .right { color: #6f788b; text-align: right; }
+
+  /* syntax roles → OpenIDEA CSS variables (set on <html> from the actual plugin JSON) */
+  .tok-keyword { color: var(--syn-keyword); }
+  .tok-literal { color: var(--syn-literal, var(--syn-keyword)); }
+  .tok-self { color: var(--syn-self); }
+  .tok-string { color: var(--syn-string); }
+  .tok-docstring { color: var(--syn-docstring); font-style: normal; }
+  .tok-escape { color: var(--syn-escape); }
+  .tok-regexp { color: var(--syn-regexp); }
+  .tok-number { color: var(--syn-number); }
+  .tok-type { color: var(--syn-type); }
+  .tok-namespace { color: var(--syn-namespace); }
+  .tok-builtin { color: var(--syn-builtin); }
+  .tok-builtin-type { color: var(--syn-builtin-type, var(--syn-builtin)); }
+  .tok-builtin-function { color: var(--syn-builtin-function, var(--syn-builtin)); }
+  .tok-function { color: var(--syn-function); }
+  .tok-function-call { color: var(--syn-function-call); }
+  .tok-property { color: var(--syn-property); }
+  .tok-constant { color: var(--syn-constant); font-style: normal; }
+  .tok-variable { color: var(--syn-variable); }
+  .tok-param { color: var(--syn-param); }
+  .tok-comment { color: var(--syn-comment); }
+  .tok-doc-comment { color: var(--syn-doc-comment); }
+  .tok-doc-comment-tag { color: var(--syn-doc-comment-tag); }
+  .tok-decorator { color: var(--syn-decorator); }
+  .tok-annotation { color: var(--syn-annotation); }
+  .tok-tag { color: var(--syn-tag); }
+  .tok-attribute { color: var(--syn-attribute); }
+  .tok-punct { color: var(--syn-punct); }
+  .tok-bracket { color: var(--syn-bracket, var(--syn-punct)); }
+  .tok-separator { color: var(--syn-separator, var(--syn-punct)); }
+  .tok-invalid { color: var(--syn-invalid); }
+  .tok-plain { color: var(--fg-editor); }
+
+  @media (max-width: 1180px) { .inspector { display: none; } }
+  @media (max-width: 860px) { .sidebar { display: none; } body { padding: 12px; } }
+  @media (max-width: 640px) { .offline-tag { display: none; } .workbench { min-height: 620px; } .code-line { font-size: 11.5px; } }
+</style>
+</head>
+<body>
+  <header class="ribbon">
+    <div class="brand">
+      <div class="brand-mark">T</div>
+      <div>
+        <div class="brand-name">TraeCodeTheme <span>for OpenIDEA</span></div>
+        <div class="brand-sub">Trae 的代码调色板 · OpenIDEA 原生 Islands 界面</div>
+      </div>
+    </div>
+    <div class="ribbon-right">
+      <div class="theme-switch" role="group" aria-label="预览主题">
+        <button type="button" data-theme="trae-deep-blue" aria-pressed="true"><i style="--dot:#b38cff"></i>Deep Blue</button>
+        <button type="button" data-theme="trae-light" aria-pressed="false"><i style="--dot:#4da621"></i>Light</button>
+      </div>
+      <div class="offline-tag">离线设计预览 · 非实机截图</div>
+    </div>
+  </header>
+
+  <main class="app" id="app" data-theme="trae-deep-blue" data-mode="dark">
+    <div class="titlebar">
+      <div class="app-mark">O</div>
+      <span class="title-app">OpenIDEA</span>
+      <span class="title-divider"></span>
+      <span class="title-path" id="titlePath">TraeCodeTheme — examples/java/ThemeDemo.java</span>
+      <div class="title-actions"><span class="win-btn">−</span><span class="win-btn">□</span><span class="win-btn close">×</span></div>
+    </div>
+    <div class="workbench">
+      <aside class="sidebar">
+        <div class="side-label">项目 · Project</div>
+        <div class="tree-row"><span class="chev">⌄</span><span class="name">TraeCodeTheme</span></div>
+        <div class="tree-row"><span class="chev">⌄</span><span class="name" style="margin-left:4px">examples</span></div>
+        <div class="tree-row"><span class="chev">⌄</span><span class="name" style="margin-left:13px">java</span></div>
+        <a class="tree-row clickable selected" data-file="java" style="padding-left:27px"><span class="file-badge java">J</span><span class="name">ThemeDemo.java</span></a>
+        <div class="tree-row"><span class="chev">⌄</span><span class="name" style="margin-left:13px">typescript</span></div>
+        <a class="tree-row clickable" data-file="typescript" style="padding-left:27px"><span class="file-badge ts">TS</span><span class="name">theme-demo.ts</span></a>
+        <div class="tree-row"><span class="chev">⌄</span><span class="name" style="margin-left:13px">python</span></div>
+        <a class="tree-row clickable" data-file="python" style="padding-left:27px"><span class="file-badge py">PY</span><span class="name">theme_demo.py</span></a>
+        <div class="tree-row" style="margin-top:5px"><span class="chev">›</span><span class="file-badge json">{}</span><span class="name">themes</span><span class="count">4</span></div>
+        <div class="tree-row"><span class="chev">·</span><span class="file-badge toml">T</span><span class="name">plugin.toml</span></div>
+        <div class="tree-row"><span class="chev">·</span><span class="file-badge md">M</span><span class="name">README.md</span></div>
+        <div class="side-spacer"></div>
+        <div class="side-card">
+          <div class="side-card-title"><i></i>代码配色已切换</div>
+          <p>编辑器画布与语法着色取自 Trae；侧栏、标签页、面板等界面仍由 OpenIDEA Islands 渲染。</p>
+        </div>
+      </aside>
+
+      <section class="editor-pane">
+        <div class="tabs" role="tablist" aria-label="示例文件">
+          <button class="tab" role="tab" data-file="java" aria-selected="true"><span class="file-badge java">J</span>ThemeDemo.java</button>
+          <button class="tab" role="tab" data-file="typescript" aria-selected="false"><span class="file-badge ts">TS</span>theme-demo.ts</button>
+          <button class="tab" role="tab" data-file="python" aria-selected="false"><span class="file-badge py">PY</span>theme_demo.py</button>
+          <div class="tabs-spacer"></div>
+          <div class="tabs-meta"><span class="kbd">⌘</span><span>P</span></div>
+        </div>
+        <div class="breadcrumb" id="breadcrumb"></div>
+        <div class="editor"><div class="editor-scroll" id="editor"></div></div>
+        <div class="statusbar">
+          <span class="status-item status-branch">⑂ main</span>
+          <span class="status-item"><i class="status-dot"></i><span id="statusLang">Java</span></span>
+          <span class="status-right">
+            <span>UTF-8</span><span>LF</span><span>4 spaces</span>
+            <span class="status-item status-theme"><i class="status-dot"></i><span id="statusTheme">TraeCodeTheme · Deep Blue</span></span>
+          </span>
+        </div>
+      </section>
+
+      <aside class="inspector">
+        <div>
+          <div class="insp-kicker">TRAECODETHEME / OPENIDEA</div>
+          <div class="insp-title-row" style="margin-top:5px"><span class="insp-title" id="inspTheme">Deep Blue</span><span class="insp-kind" id="inspKind">dark</span></div>
+          <p class="insp-desc" id="inspDesc">紫色关键字、蜜桃色函数、薄荷绿字符串、粉色数字——Trae 的代码配色落进 OpenIDEA 的语义 token。</p>
+        </div>
+        <div class="insp-section">
+          <div class="insp-h">语法色 <span>Syntax tokens</span></div>
+          <div id="paletteSyntax"></div>
+        </div>
+        <div class="insp-section">
+          <div class="insp-h">编辑器画布 <span>Editor</span></div>
+          <div id="paletteEditor"></div>
+        </div>
+        <div class="insp-foot"><b>当前预览由插件 JSON 驱动。</b><br>右侧色值与 <code>themes/</code> 中的主题文件一致；界面 chrome 保持 Islands 默认。</div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="quote">
+    <div>这是根据 OpenIDEA 0.1.63 token 名称与高亮映射生成的离线设计预览，用来检查配色与信息层次；<strong>不是 OpenIDEA 窗口的实机截图</strong>。</div>
+    <div class="right">例如 <code>--syn-literal</code> · <code>--syn-builtin-type</code> · <code>--syn-comment-italic</code> 等 highlight-only token 也参与了模拟。</div>
+  </footer>
+
+<script>
+const THEMES = __THEMES_JSON__;
+const CONTENT = __CONTENT_JSON__;
+const CURRENT_LINE = { java: 24, typescript: 18, python: 21 };
+const FILE_META = {
+  java: { label: "Java", path: ["examples", "java", "ThemeDemo.java"] },
+  typescript: { label: "TypeScript", path: ["examples", "typescript", "theme-demo.ts"] },
+  python: { label: "Python", path: ["examples", "python", "theme_demo.py"] }
+};
+const SYNTAX = [
+  { role: "keyword", label: "关键字", token: "--syn-keyword" },
+  { role: "function", label: "函数", token: "--syn-function" },
+  { role: "string", label: "字符串", token: "--syn-string" },
+  { role: "number", label: "数字", token: "--syn-number" },
+  { role: "variable", label: "变量", token: "--syn-variable" },
+  { role: "type", label: "类型", token: "--syn-type" },
+  { role: "constant", label: "常量", token: "--syn-constant" },
+  { role: "property", label: "属性", token: "--syn-property" },
+  { role: "comment", label: "注释", token: "--syn-comment" }
+];
+const EDITOR = [
+  { label: "背景", token: "--bg-editor" },
+  { label: "当前行", token: "--bg-current-line" },
+  { label: "选区", token: "--bg-editor-selection" },
+  { label: "光标", token: "--caret" }
+];
+const app = document.getElementById("app");
+let activeFile = "java";
+let activeTheme = "trae-deep-blue";
+
+function escapeHtml(text) {
+  return text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function buildEditor() {
+  const host = document.getElementById("editor");
+  host.innerHTML = CONTENT.map((file) => {
+    const lines = file.lines.map((segments, index) => {
+      const spans = segments.map((seg) => `<span class="tok-${seg.r}">${escapeHtml(seg.t)}</span>`).join("");
+      return `<div class="code-line" data-line="${index + 1}"><span class="ln">${index + 1}</span><span class="src">${spans}</span></div>`;
+    }).join("");
+    return `<div class="file-panel" data-file="${file.id}">${lines}</div>`;
+  }).join("");
+}
+
+function setFile(id) {
+  if (!FILE_META[id]) id = "java";
+  activeFile = id;
+  document.querySelectorAll(".file-panel").forEach((panel) => panel.classList.toggle("active", panel.dataset.file === id));
+  document.querySelectorAll(".tab").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.file === id)));
+  document.querySelectorAll(".tree-row[data-file]").forEach((row) => row.classList.toggle("selected", row.dataset.file === id));
+  document.querySelectorAll(".code-line.current").forEach((line) => line.classList.remove("current"));
+  const current = document.querySelector(`.file-panel[data-file="${id}"] .code-line[data-line="${CURRENT_LINE[id]}"]`);
+  if (current) current.classList.add("current");
+  const meta = FILE_META[id];
+  const crumb = meta.path.map((part, index) => index === meta.path.length - 1
+    ? `<span class="crumb-current">${escapeHtml(part)}</span>`
+    : `<span>${escapeHtml(part)}</span><span class="crumb-sep">›</span>`).join("");
+  document.getElementById("breadcrumb").innerHTML = crumb + `<span class="crumb-badge">${meta.label} · ${CURRENT_LINE[id]} 行处有光标</span>`;
+  document.getElementById("statusLang").textContent = meta.label;
+  document.getElementById("titlePath").textContent = `TraeCodeTheme — ${meta.path.join("/")}`;
+}
+
+function swatchRow({ label, token, role, hasAlpha }) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  const code = escapeHtml(value.toUpperCase());
+  const sw = hasAlpha ? `style="background:${value}; box-shadow: inset 0 0 0 1px rgba(128,128,128,.4)"` : `style="background:${value}"`;
+  return `<div class="swatch-row"><span class="swatch" ${sw}></span><span class="swatch-name">${escapeHtml(label)}</span>${role ? `<span class="swatch-role">${escapeHtml(role)}</span>` : ""}<span class="swatch-hex">${code}</span></div>`;
+}
+
+function applyTheme(id) {
+  const theme = THEMES[id];
+  if (!theme) return;
+  activeTheme = id;
+  app.dataset.theme = id;
+  app.dataset.mode = theme.kind;
+  document.documentElement.style.colorScheme = theme.kind;
+  for (const [token, value] of Object.entries(theme.tokens)) document.documentElement.style.setProperty(token, value);
+  document.querySelectorAll(".theme-switch button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.theme === id)));
+  document.getElementById("statusTheme").textContent = theme.name;
+  document.getElementById("inspTheme").textContent = theme.name.replace("TraeCodeTheme · ", "");
+  document.getElementById("inspKind").textContent = theme.kind === "dark" ? "DARK · DEEP BLUE" : "LIGHT · TRAE LIGHT";
+  document.getElementById("inspDesc").textContent = theme.kind === "dark"
+    ? "紫色关键字、蜜桃色函数、薄荷绿字符串、粉色数字——Trae 的代码配色落进 OpenIDEA 的语义 token。"
+    : "Trae Light 的上游原色：白底、金橙变量、蓝色函数、绿色字符串。保留原味，但部分颜色对比度低于 WCAG AA。";
+  document.getElementById("paletteSyntax").innerHTML = SYNTAX.map((item) => swatchRow({ label: item.label, token: item.token, role: item.token.replace("--syn-", "") })).join("");
+  document.getElementById("paletteEditor").innerHTML = EDITOR.map((item) => swatchRow({ label: item.label, token: item.token, hasAlpha: /^#[0-9a-f]{8}$/i.test(theme.tokens[item.token] || "") })).join("");
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("theme", id);
+    url.searchParams.set("file", activeFile);
+    history.replaceState(null, "", url);
+  } catch (_) { /* file:// history is optional */ }
+}
+
+buildEditor();
+const params = new URLSearchParams(location.search);
+activeFile = FILE_META[params.get("file")] ? params.get("file") : "java";
+activeTheme = THEMES[params.get("theme")] ? params.get("theme") : "trae-deep-blue";
+setFile(activeFile);
+applyTheme(activeTheme);
+document.querySelectorAll(".theme-switch button").forEach((button) => button.addEventListener("click", () => applyTheme(button.dataset.theme)));
+document.querySelectorAll("[data-file]").forEach((el) => el.addEventListener("click", () => { setFile(el.dataset.file); applyTheme(activeTheme); }));
+</script>
+</body>
+</html>

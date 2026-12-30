@@ -1,0 +1,90 @@
+# 验证记录：哪些已经实测，哪些还没有
+
+记录时间：2026-12-29。环境：Windows，OpenIDEA 0.1.63（Build `7e204e1`，插件 API 1.26.0），本机 Trae CN 1.107.1。目标是把“配置看起来对”与“真在 OpenIDEA 里渲染出来”分开说清楚。
+
+## 1. 已经实测通过
+
+### 1.1 主题插件契约（离线规则镜像）
+
+- 依据 OpenIDEA `v0.1.63` 源码：`crates/ide-extension/src/manifest.rs`、`crates/ide-host/src/plugins/theme.rs`、`crates/ide-extension/src/package.rs`。
+- 校验范围：manifest 必填字段、`id`、semver、`engines.openidea`、`[[contributes.themes]]` 路径必须在包内、主题/方案 JSON、每个 token 名称与值安全规则、合并后 ≤512 token、必需 token 覆盖、UI chrome 未被覆盖、主题包为数据插件（无 wasm / 无 capabilities）。
+- 结果：**0 error / 0 warning**。两主题各 `4 theme tokens + 94 scheme tokens = 98 merged`。把 `dist/*.zip` 解压后再校验也通过，zip 内 7 个条目、`testzip` 无损坏。
+- 本仓库的 `scripts/check-theme.mjs` 与独立的 `research/openidea-notes/validate_openidea_theme.py` 两套实现结论一致。
+- 本机曾尝试用 Rust 1.97 从 v0.1.63 tag 构建官方 `openidea-plugin` 做 `check`；依赖编译耗时超时未完成，因此本记录中的“规则校验”来自**独立的离线镜像**，不是官方二进制本身。不要把两者混为一谈。
+
+### 1.2 真实 OpenIDEA 0.1.63 前端渲染
+
+**已通过官方 e2e 工作台实测**（不是桌面安装，也不是设计预览）：
+
+- 环境：OpenIDEA `v0.1.63` 源码，Vite dev server `--port 1450`，Playwright + 系统 Chrome（本机缓存的 Playwright Chromium 版本不匹配，改用 `channel: "chrome"`），视口 1400×900，隔离运行，不写用户配置。
+- 步骤：
+  1. 从本仓库读取 `themes/trae-deep-blue.theme.json` + `trae-deep-blue.scheme.json`（Light 同理），合并 tokens。
+  2. 在真实 workbench 里用官方 `openFromTree(page, "build.gradle.kts")` 打开编辑器（fixture 项目 `acme-api` 的 Kotlin 示例）。
+  3. 调官方 `/src/features/plugins/themeRuntime.ts` 的 `applyPluginTheme({ pluginId: "wangbz73.trae-code-theme", theme: { id, name, kind, tokens } })`，并 `setTheme(kind)`。
+  4. 断言 CSS 变量、编辑器计算样式，再截图。
+- 结果：**`1 passed (13.3s)`**。真实截图：`screenshots/openidea-deep-blue-verified.png`、`screenshots/openidea-light-verified.png`。
+- 计算样式断言：
+  - Deep Blue：`data-theme=dark`；`data-plugin-theme=wangbz73.trae-code-theme/trae-deep-blue`；`.cm-editor` 背景 `rgb(24, 29, 39)`（`#181D27`）、前景 `rgb(209, 211, 219)`（`#D1D3DB`）、gutter `#181D27`。
+  - Light：`.cm-editor` 背景 `rgb(255, 255, 255)`、前景 `rgb(49, 53, 58)`（`#31353A`）。
+  - `:root` 的 `--syn-keyword`、`--syn-function`、`--syn-number`、`--syn-string` 等与仓库 JSON 一致。
+- DOM 实测（Deep Blue，Kotlin fixture）：
+
+| 文本 | CSS 变量 | 实际颜色 | 结果 |
+| --- | --- | --- | --- |
+| `package`, `val`, `fun` 等关键字 | `--syn-keyword` | `#B38CFF` | 与主题一致 |
+| 字符串 | `--syn-string` | `#82D99F` | 与主题一致 |
+| `0`, `20` 数字 | `--syn-number` | `#F48CCA` | 与主题一致 |
+| `@RestController` 等 Kotlin 注解 | `--syn-decorator` | `#F29D79` | 符合预期（Kotlin 注解走 decorator） |
+| 注释 | `--syn-comment` | `#737780`，`font-style: normal`、`font-weight: 400` | 直立，符合 Trae |
+| `list`, `create`, `OrderController`, `OrderStatus`, `Page`, `OrderDto`, `status`, `page`, `service` | **`--syn-variable`**（同一 CSS 类 `ͼ20`） | `#DED47E` | **未达预期**：不是 `--syn-function` 橙 / `--syn-type` 青，见 §2 |
+
+### 1.3 “函数/类型为什么在真实截图里是黄色”定位
+
+在纯浏览器 Kotlin fixture（无 Kotlin LSP）中，我们做了哨兵实验：
+
+- 将 15 个候选语法变量逐个临时设为 `rgb(1, 2, 3)`：**只有 `--syn-variable` 能改变** `list` / `create` / `OrderController` 等 span 的颜色。
+- 改 `--syn-builtin`、`--syn-builtin-type`、`--syn-builtin-function`、`--syn-type`、`--syn-function`、`--syn-function-call`、`--syn-param` 等，均**完全不变**；把 `--syn-builtin` 改成 `#00FF00` 也不变。
+- 这些 span 共用同一个类，命中的规则是 `.ͼ20 { color: var(--syn-variable); ... }`。
+
+结论：这是**纯前端 Kotlin 语法分类**把函数名、类型名、参数、变量都打成 `t.variableName`（从而只有 `--syn-variable` 生效），不是主题变量写错，也不能靠改 `--syn-builtin*` 修复。若改成橙/青，变量、参数、函数名会一起变色，无法在该 fixture 里得到“函数橙、类型青、变量黄”的 Trae 区分。原始探针输出存于 [`docs/evidence/kotlin-variable-probe.log`](./evidence/kotlin-variable-probe.log)。
+
+所以主题 JSON 保留了：
+
+```
+--syn-function: #F29D79（声明）  --syn-function-call: #F29D79（调用）
+--syn-type: #81CFE0              --syn-variable: #DED47E（变量/参数/self）
+```
+
+其中声明/调用、类型、变量的含义来自 OpenIDEA `src/editor/core/cm/highlight.ts` 的 Lezer 标签规则；有语义高亮（桌面 Java/Kotlin 语言服务、TS 语法等）时它们会各归其位。**纯浏览器 Kotlin fixture 的结果不能证明桌面语言服务下的函数/类型颜色**，列为未确认项。
+
+## 2. 没有验证的部分（如实边界）
+
+1. **桌面 OpenIDEA 的 Plugins 页安装/发现/Apply**：本会话对桌面 OpenIDEA 的 CUA 授权请求超时，无法操作桌面窗口。`plugin.toml`/zip 的规则校验通过且包结构正确，但没有在真实桌面点过“Install Plugin from Disk → Apply”。因此不能写“已在 OpenIDEA 桌面实机确认”。
+2. **真实桌面 Java/Kotlin/TS 语言服务下的完整语法角色**：见 §1.3；需要桌面或带语义高亮的集成环境确认 `--syn-function` / `--syn-type` / `--syn-property` 等是否全部按预期命中。
+3. **其他语言、终端、diff 完整观感**：仅对全部 token 做了对比度/契约校验和离线预览；未在真实 IDE 里逐一打开 Java/TS/Python/JSON/HTML/CSS/Markdown/Diff 检查。
+4. **官方 `openidea-plugin check` 二进制**：未构建完成（见 §1.1）；由离线规则镜像替代。
+
+## 3. 为什么没有用 `openidea-server --web` 验证插件
+
+实测 `openidea-server` Windows 0.1.63（release 的 `openidea-server-windows-x86_64.gz`）能以 `--web --web-dir <dist>` 起**真实 Web IDE**（`/api/health` 返回 `{"protocol":5,"status":"ok","version":"0.1.63"}`，项目窗口打开）；但该版本：
+
+- `--web` 分支直接 `web_server::run(...)`，`start_plugins()` 只在 stdio/daemon 分支调用；
+- `web_server` 只接 `RemotePluginLanguages`，不创建桌面模式的 `PluginHost`；
+- 因此 Plugins 对话框显示 “No local plugin packages”，主题菜单只有 5 个内置主题；把 `links.json` 放 `<home>/data/plugins` 或 `<home>/data/remote-plugins` 都无效，日志无插件加载。
+- 源码与实测在 0.1.63 和 HEAD(0.1.64) 一致。**这是 Web 模式不支持本地插件主题，不是路径或配置问题。**
+
+`openidea-server --web` 的初始页留证在 `research/verify-harness/01-web-initial.png`（研究目录，不入库）。官方 e2e 工作台是最终用于真实前端渲染验证的路径。
+
+## 4. 本次验证中未改动用户的真实数据
+
+- 未修改 `%APPDATA%\ai.l0ng.openidea` / 用户的 `settings.toml`，未在用户真实的 OpenIDEA 插件目录安装主题。
+- 所有实验在隔离的临时 worktree / home 下进行；测试生成的 `.openidea/` 项目状态已从仓库清除。
+- 想实际使用：按 README「安装」安装 `dist/wangbz73.trae-code-theme-1.0.0.zip` 并 Apply；**你的真实桌面尚未被改动**。
+
+## 5. 复跑入口
+
+- 离线校验：`node scripts/check-theme.mjs`
+- 单元测试：`node --test tests/theme.test.mjs`
+- 重新生成设计预览：`node scripts/build-preview.mjs`
+- 重新打包：`node scripts/pack.mjs`
+- 真实前端渲染的临时 e2e spec / worktree 已在验证后清理；长期保留的证据是带上述说明的截图、`docs/evidence/kotlin-variable-probe.log` 与本记录。

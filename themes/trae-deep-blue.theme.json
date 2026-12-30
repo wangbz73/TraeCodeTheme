@@ -1,0 +1,11 @@
+{
+  "id": "trae-deep-blue",
+  "name": "TraeCodeTheme · Deep Blue",
+  "kind": "dark",
+  "tokens": {
+    "--bg-editor": "#181D27",
+    "--bg-editor-gutter": "#181D27",
+    "--bg-current-line": "#282B3A",
+    "--border-gutter": "transparent"
+  }
+}

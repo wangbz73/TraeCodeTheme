@@ -1,0 +1,11 @@
+{
+  "id": "trae-light",
+  "name": "TraeCodeTheme · Light",
+  "kind": "light",
+  "tokens": {
+    "--bg-editor": "#FFFFFF",
+    "--bg-editor-gutter": "#FFFFFF",
+    "--bg-current-line": "#72767B14",
+    "--border-gutter": "transparent"
+  }
+}
