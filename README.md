@@ -51,11 +51,11 @@
 3. 打开插件页，点 **Install / 安装**（包由发布者密钥签名，展示真实插件截图）。
 4. 插件详情 **Themes** → 对 `TraeCodeTheme · Deep Blue`（或 `Light`）点 **Apply / 应用**；也可以到 **Appearance → Theme** 选择。
 
-市场索引来自社区登记仓库 [`l0ng-ai/openidea-plugins`](https://github.com/l0ng-ai/openidea-plugins)。PR 合并后，索引约 1 小时内进入 OpenIDEA Release；IDE 每天同步一次，也可以到 **Plugins** 齿轮菜单点 **Rescan Plugins / 重新扫描插件** 立即刷新。新发布者/新插件需要维护者人工审核，**刚发布时可能暂时搜不到**；审核进度以该仓库的 PR 为准。注意：在发布者进入市场信任根之前，本地安装签名包也会被拒绝（见方式二）。
+市场索引来自社区登记仓库 [`l0ng-ai/openidea-plugins`](https://github.com/l0ng-ai/openidea-plugins)。本插件的登记 PR **#1272** 已于 2026-12-30T18:13:06Z 合并；`l0ng-ai/openidea` v0.1.64 Release 的 `plugins-index.json`（2026-12-31T01:23:21Z 更新）已收录发布者 `wangbz73` 与本插件 `TraeCodeTheme` 1.0.1。若本机列表还没出现，到 **Plugins** 齿轮菜单点 **Rescan Plugins / 重新扫描插件** 或重启 IDE 刷新本地缓存即可；IDE 平时也会每天自动同步一次。
 
 ### 方式二：从 GitHub Release 获取已签名包（需发布者已被市场信任）
 
-> **注意（2026-12-30，OpenIDEA 0.1.64 实测）**：OpenIDEA 从磁盘安装前会用市场索引校验发布者。`wangbz73` 尚未登记时，安装签名包会报 `refusing wangbz73.trae-code-theme: unknown publisher "wangbz73"`。这不是包损坏或签名无效，而是发布者还没进入 OpenIDEA 的信任根；需等登记 PR 合并、索引同步并在 **Plugins → Rescan Plugins** 刷新后才能安装。想立即本地试用，请用方式三的未签名包或方式四/五的源码方式。
+> **说明（2026-12-30 实测，现已解决）**：OpenIDEA 从磁盘安装前会用市场索引校验发布者。`wangbz73` 尚未登记时，安装签名包会报 `refusing wangbz73.trae-code-theme: unknown publisher "wangbz73"`——这不是包损坏或签名无效，而是发布者不在信任根里。PR #1272 合并、索引更新后，`wangbz73` 已在信任根中；若本机仍报这个错，请先在 **Plugins → Rescan Plugins** 刷新索引（或重启 OpenIDEA）。想不刷新索引就本地试用，也可以用方式三的未签名包或方式四/五的源码方式。
 
 1. 打开 [TraeCodeTheme v1.0.1 Release](https://github.com/wangbz73/TraeCodeTheme/releases/tag/v1.0.1)，下载 `wangbz73.trae-code-theme-1.0.1.oiplugin`（或其同内容签名 `.zip`）。
 2. `Ctrl+Alt+S` → **Plugins / 插件** → 右上角齿轮 → **Install Plugin from Package File… / 从插件包文件安装…**，选择刚下载的文件。
@@ -125,8 +125,8 @@ openidea-plugin link .
 | **OpenIDEA 0.1.63 真实前端渲染** | ✅ 官方 e2e 工作台（Vite + Playwright + 系统 Chrome）+ 真实 `applyPluginTheme()`，`1 passed`。实测 `.cm-editor` 背景/前景/gutter 与 `--syn-*` 计算值等于 JSON；关键字 `#B38CFF`、字符串 `#82D99F`、数字 `#F48CCA`、注解 `#F29D79`、注释 `#737780` 且 `font-style: normal`（直立）。截图：[Deep Blue](./screenshots/openidea-deep-blue-verified.png) · [Light](./screenshots/openidea-light-verified.png)。**这是前端渲染验证，不是桌面 Plugins 安装验证**。 |
 | 离线设计预览 | ✅ `screenshots/design-preview-*.png` 4 张，由真实主题 JSON + 本仓库按 OpenIDEA token 语义写的模拟渲染生成，**页内明确标注不是实机截图** |
 | 发布包与签名 | ✅ Release 包由 `scripts/sign_package.py` 按 `package.rs`/`ledger.rs` 规则生成：BLAKE3 摘要 + Ed25519 `SIGNATURE.json`，包含 `plugin.toml`、主题、icon、2 张截图、README、LICENSE 共 11 个条目；本仓库独立验签通过（发布者公钥 `ibyNIEXo9qO0Qgotxp6qDIPCn47tf7zX2XNvGV5iF94=`，私钥不在仓库） |
-| OpenIDEA 插件市场上架 | ⏳ 通过社区登记仓库 [`l0ng-ai/openidea-plugins`](https://github.com/l0ng-ai/openidea-plugins) 审核；新发布者/新插件需维护者人工审核，合并并同步索引后可搜到（见上）。**未合并前 OpenIDEA 0.1.64 会拒绝从磁盘安装该签名包**（`unknown publisher "wangbz73"`；本地 `market-index.json` 有 289 个已登记发布者、不含 `wangbz73`）；先行试用请用未签名自打包（方式三）或源码方式（方式四/五） |
-| 桌面 Plugins 安装 / 插件发现 / 桌面窗口截图 | ⚠️ 部分验证：用户在本机 OpenIDEA 0.1.64 从磁盘安装已签名包被拒（`unknown publisher "wangbz73"`，见方式二）——这是发布者尚未进入市场信任根，不是包校验失败；尚未完成一次成功的桌面安装与 Apply，也未在桌面窗口截图。`openidea-server --web`（0.1.63）不启动插件宿主，不能用于验证 `plugin.toml` 安装。 |
+| OpenIDEA 插件市场上架 | ✅ 已上架：登记 PR [#1272](https://github.com/l0ng-ai/openidea-plugins/pull/1272) 于 2026-12-30T18:13:06Z 合并（merge commit `b0eb096`），CI run `52758091753` success；`l0ng-ai/openidea` v0.1.64 Release 的 `plugins-index.json`（2026-12-31T01:23:21Z 更新）含发布者 `wangbz73`（296 个发布者）与 `wangbz73.trae-code-theme` 1.0.1（digest `a3e083a5…6c62`）。**本机 OpenIDEA 的缓存当时仍是旧索引（289 个发布者、不含 `wangbz73`），需点 Rescan Plugins 或重启刷新**；合并前从磁盘安装签名包被拒的 `unknown publisher` 问题随索引更新解决 |
+| 桌面 Plugins 安装 / 插件发现 / 桌面窗口截图 | ⚠️ 部分验证：合并前用户在本机 OpenIDEA 0.1.64 从磁盘安装已签名包被拒（`unknown publisher "wangbz73"`，见方式二），原因是本地市场索引还没包含该发布者；尚未完成一次成功的桌面安装与 Apply，也未在桌面窗口截图。`openidea-server --web`（0.1.63）不启动插件宿主，不能用于验证 `plugin.toml` 安装。 |
 | 各语言完整语义角色 | ⚠️ 纯浏览器 Kotlin fixture 没有 Kotlin LSP：`fun` 名、类型名、参数与变量共用同一 CSS 类，只命中 `--syn-variable`（`#DED47E`），不是主题为有语义标注时准备的橙 `#F29D79` / 青 `#81CFE0`。哨兵实验确认：改 `--syn-builtin*` 对其他名字完全无效，改 `--syn-variable` 会让它们一起变色（无法在该 fixture 中区分函数/类型/变量）。Java/Kotlin 桌面语言服务下是否走 `--syn-function` / `--syn-type` 仍待确认。 |
 
 **这意味着什么**：真实 OpenIDEA 0.1.63 前端已经实际消费了本仓库的主题，编辑器背景、前景、语法色变量与直立注释都按预期生效，截图可复核。现在主要剩两件事需要在桌面确认：① 在桌面 Plugins 页面安装 `plugin.toml` 并点 Apply 的完整链路（本仓库已按 0.1.63 规则镜像校验并通过，但没在桌面实际点过）；② 不同语言的语义高亮是否把函数/类型/内建名分到理想 token（纯浏览器 fixture 只能验证到关键字/字符串/数字/注解/注释）。若 Apply 后与你预期有差异，最可能是某语言把某类名称归入了不同 `--syn-*`（参见映射文档 §4），欢迎带语言与截图反馈。
